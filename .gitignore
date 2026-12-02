@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.playwright-mcp/
+tsconfig.tsbuildinfo
+before-*.png
+after-*.png
+it*.png

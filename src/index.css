@@ -1,0 +1,890 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root,
+[data-flavor='gateway'] {
+  /* Motion Tokens */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+  --dur-card: 200ms;
+  --dur-hover: 230ms;
+  --dur-switch: 250ms;
+  --dur-boot: 280ms;
+
+  /* Type Scale */
+  --text-display: clamp(2.25rem, 4.5vw, 3.75rem);
+  --text-h1: clamp(1.5rem, 2.5vw, 2.25rem);
+  --text-h2: clamp(1.125rem, 1.8vw, 1.5rem);
+  --text-body: 0.9375rem;
+  --text-mono-label: 0.6875rem;
+
+  /* Spacing Scale */
+  --space-4: 4px;
+  --space-8: 8px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-24: 24px;
+  --space-32: 32px;
+  --space-48: 48px;
+  --space-64: 64px;
+  --space-96: 96px;
+
+  /* Radii & Borders */
+  --radius-none: 0px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --border-width: 1px;
+
+  /* Surface & Accent Tokens */
+  --bg-canvas: #04070d;
+  --bg-card: #0b1120;
+  --bg-card-elevated: #0f172a;
+  --border-hud: #1e3a5f;
+  --accent-primary: #38bdf8;
+  --accent-secondary: #06b6d4;
+  --accent-primary-soft: rgba(56, 189, 248, 0.14);
+  --accent-secondary-soft: rgba(6, 182, 212, 0.14);
+  --text-primary: #f0f9ff;
+  --text-secondary: #94a3b8;
+  --text-muted: #8b9cb5;
+  --grid-dot: rgba(56, 189, 248, 0.065);
+  --scanline: rgba(240, 249, 255, 0.01);
+
+  /* Glow Levels */
+  --glow-subtle: 0 0 24px var(--accent-primary-soft);
+  --glow-accent: 0 0 38px var(--card-glow, rgba(56, 189, 248, 0.45));
+  --glow-lock: 0 0 46px var(--card-glow, rgba(56, 189, 248, 0.55));
+}
+
+[data-flavor='kernel'] {
+  --bg-canvas: #050811;
+  --bg-card: rgba(11, 17, 32, 0.92);
+  --bg-card-elevated: #10192d;
+  --border-hud: #1e3a5f;
+  --accent-primary: #818cf8;
+  --accent-secondary: #38bdf8;
+  --accent-primary-soft: rgba(129, 140, 248, 0.16);
+  --accent-secondary-soft: rgba(56, 189, 248, 0.15);
+  --text-primary: #f0f9ff;
+  --text-secondary: #94a3b8;
+  --text-muted: #8b9cb5;
+  --grid-dot: rgba(129, 140, 248, 0.11);
+  --scanline: rgba(240, 249, 255, 0.01);
+}
+
+[data-flavor='cybersec'] {
+  --bg-canvas: #050811;
+  --bg-card: rgba(11, 17, 32, 0.92);
+  --bg-card-elevated: #10192d;
+  --border-hud: #1e3a5f;
+  --accent-primary: #10b981;
+  --accent-secondary: #38bdf8;
+  --accent-primary-soft: rgba(16, 185, 129, 0.16);
+  --accent-secondary-soft: rgba(56, 189, 248, 0.15);
+  --text-primary: #f0f9ff;
+  --text-secondary: #94a3b8;
+  --text-muted: #8b9cb5;
+  --grid-dot: rgba(16, 185, 129, 0.1);
+  --scanline: rgba(240, 249, 255, 0.01);
+}
+
+[data-flavor='asura'] {
+  --bg-canvas: #050811;
+  --bg-card: rgba(11, 17, 32, 0.92);
+  --bg-card-elevated: #10192d;
+  --border-hud: #1e3a5f;
+  --accent-primary: #38bdf8;
+  --accent-secondary: #f43f5e;
+  --accent-primary-soft: rgba(56, 189, 248, 0.16);
+  --accent-secondary-soft: rgba(244, 63, 94, 0.15);
+  --text-primary: #f0f9ff;
+  --text-secondary: #94a3b8;
+  --text-muted: #8b9cb5;
+  --grid-dot: rgba(244, 63, 94, 0.1);
+  --scanline: rgba(240, 249, 255, 0.01);
+}
+
+[data-flavor='fullstack'] {
+  --bg-canvas: #050811;
+  --bg-card: rgba(11, 17, 32, 0.92);
+  --bg-card-elevated: #10192d;
+  --border-hud: #1e3a5f;
+  --accent-primary: #06b6d4;
+  --accent-secondary: #0ea5e9;
+  --accent-primary-soft: rgba(6, 182, 212, 0.16);
+  --accent-secondary-soft: rgba(14, 165, 233, 0.15);
+  --text-primary: #f0f9ff;
+  --text-secondary: #94a3b8;
+  --text-muted: #8b9cb5;
+  --grid-dot: rgba(6, 182, 212, 0.11);
+  --scanline: rgba(240, 249, 255, 0.01);
+}
+
+[data-flavor='spatial'] {
+  --bg-canvas: #050811;
+  --bg-card: rgba(11, 17, 32, 0.92);
+  --bg-card-elevated: #10192d;
+  --border-hud: #1e3a5f;
+  --accent-primary: #2dd4bf;
+  --accent-secondary: #38bdf8;
+  --accent-primary-soft: rgba(45, 212, 191, 0.16);
+  --accent-secondary-soft: rgba(56, 189, 248, 0.15);
+  --text-primary: #f0f9ff;
+  --text-secondary: #94a3b8;
+  --text-muted: #8b9cb5;
+  --grid-dot: rgba(45, 212, 191, 0.1);
+  --scanline: rgba(240, 249, 255, 0.01);
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: 'Inter', sans-serif;
+    scroll-behavior: smooth;
+    overflow-x: clip;
+  }
+
+  #splash,
+  #operator,
+  #project-deck,
+  #mission-logs {
+    scroll-margin-top: 72px;
+  }
+
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    transition: background-color var(--dur-switch) var(--ease-out-expo), color var(--dur-switch) var(--ease-out-expo);
+    overflow-x: hidden;
+  }
+
+  a:focus-visible,
+  button:focus-visible,
+  [role='button']:focus-visible,
+  input:focus-visible {
+    outline: 2px solid var(--accent-primary);
+    outline-offset: 2px;
+  }
+}
+
+.hud-backdrop {
+  position: relative;
+}
+
+.hud-backdrop::before {
+  content: '';
+  position: fixed;
+  inset: -24px;
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(var(--grid-dot) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--scanline) 1px, transparent 1px);
+  background-size: 24px 24px, 100% 4px;
+  animation: backdropDrift 28s linear infinite;
+}
+
+@keyframes backdropDrift {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(24px, 24px, 0);
+  }
+}
+
+[data-tab-hidden='true'] * {
+  animation-play-state: paused !important;
+}
+
+.hud-card {
+  position: relative;
+  background-color: var(--bg-card);
+  border: var(--border-width) solid var(--border-hud);
+  border-radius: var(--radius-none);
+  backdrop-filter: blur(8px);
+  transition:
+    transform var(--dur-card) var(--ease-out-expo),
+    border-color var(--dur-card) var(--ease-out-expo),
+    background-color var(--dur-switch) var(--ease-out-expo),
+    box-shadow var(--dur-card) var(--ease-out-expo);
+}
+
+.hud-type-display {
+  font-size: var(--text-display);
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+}
+
+.hud-type-h1 {
+  font-size: var(--text-h1);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.hud-type-h2 {
+  font-size: var(--text-h2);
+  line-height: 1.25;
+  letter-spacing: -0.015em;
+}
+
+.hud-type-body {
+  font-size: var(--text-body);
+  line-height: 1.6;
+}
+
+.hud-type-label {
+  font-size: var(--text-mono-label);
+  line-height: 1.3;
+  letter-spacing: 0.14em;
+}
+
+.hud-card-interactive:hover {
+  transform: scale(1.015);
+  border-color: var(--accent-primary);
+  box-shadow: 0 10px 30px -12px var(--accent-primary-soft);
+}
+
+/* 1px angled corner reticles */
+.hud-reticle::before,
+.hud-reticle::after {
+  content: '';
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  pointer-events: none;
+  opacity: 0.45;
+  transition:
+    opacity var(--dur-card) var(--ease-out-expo),
+    border-color var(--dur-card) var(--ease-out-expo);
+}
+
+.hud-reticle:hover::before,
+.hud-reticle:hover::after,
+.hud-reticle:focus-within::before,
+.hud-reticle:focus-within::after {
+  opacity: 1;
+}
+
+.hud-reticle::before {
+  top: -1px;
+  left: -1px;
+  border-top: 1px solid var(--accent-primary);
+  border-left: 1px solid var(--accent-primary);
+}
+
+.hud-reticle::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom: 1px solid var(--accent-secondary);
+  border-right: 1px solid var(--accent-secondary);
+}
+
+/* 5-Card Semicircular Arc Breathing Float (max 3px, pointer: fine only) */
+@keyframes arcFloatEven {
+  0%,
+  100% {
+    transform: translateY(-3px);
+  }
+  50% {
+    transform: translateY(3px);
+  }
+}
+
+@keyframes arcFloatOdd {
+  0%,
+  100% {
+    transform: translateY(3px);
+  }
+  50% {
+    transform: translateY(-3px);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .arc-float-0 {
+    animation: arcFloatEven 6.4s ease-in-out 0s infinite;
+  }
+  .arc-float-1 {
+    animation: arcFloatOdd 6.8s ease-in-out -1.4s infinite;
+  }
+  .arc-float-2 {
+    animation: arcFloatEven 7.2s ease-in-out -2.8s infinite;
+  }
+  .arc-float-3 {
+    animation: arcFloatOdd 6.6s ease-in-out -4.2s infinite;
+  }
+  .arc-float-4 {
+    animation: arcFloatEven 7.4s ease-in-out -5.6s infinite;
+  }
+}
+
+[data-deck-offscreen='true'] [class*='arc-float-'] {
+  animation-play-state: paused !important;
+}
+
+/* Astrolabe split-ring counter-rotation */
+@keyframes ringSpinCW {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ringSpinCCW {
+  from {
+    transform: rotate(360deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+
+.ring-cw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ringSpinCW 40s linear infinite;
+}
+
+.ring-ccw {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ringSpinCCW 32s linear infinite;
+}
+
+/* 5-Card Semicircular Arc Card Transform & Hover Straighten (230ms) */
+.arc-card {
+  transform-origin: bottom center;
+  transform: none;
+  transition:
+    transform var(--dur-hover) var(--ease-spring),
+    opacity var(--dur-card) var(--ease-out-expo),
+    filter var(--dur-card) var(--ease-out-expo),
+    border-color var(--dur-card) var(--ease-out-expo),
+    box-shadow var(--dur-hover) var(--ease-out-expo);
+}
+
+@media (min-width: 768px) {
+  .arc-card {
+    transform: rotate(var(--arc-rotate-tablet, 0deg)) translateY(var(--arc-y-tablet, 0px));
+  }
+}
+
+@media (min-width: 1280px) {
+  .arc-card {
+    transform: rotate(var(--arc-rotate-desktop, 0deg)) translateY(var(--arc-y-desktop, 0px));
+  }
+}
+
+.gateway-grid:has(.arc-card:hover) .arc-card:not(:hover) {
+  opacity: 0.55;
+  filter: saturate(0.75);
+}
+
+.arc-card:hover,
+.arc-card:focus-visible {
+  transform: rotate(0deg) translateY(-20px) scale(1.055);
+  box-shadow: var(--glow-accent);
+  z-index: 30;
+}
+
+/* Portal Boot Transition (280ms) */
+@keyframes portalBoot {
+  from {
+    opacity: 0;
+    transform: scale(0.985) translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-portal-boot {
+  animation: portalBoot var(--dur-boot) var(--ease-out-expo) both;
+}
+
+/* Staggered entrance (< 350ms, crisp scale-in) */
+@keyframes hudEnter {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.975);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.project-card-spotlight {
+  background: radial-gradient(
+    280px circle at var(--px, 50%) var(--py, 50%),
+    var(--accent-primary-soft),
+    transparent 70%
+  );
+}
+
+.animate-hud-enter {
+  animation: hudEnter 260ms var(--ease-out-expo) both;
+}
+
+/* Mode switch crossfade + subtle vertical slide (< 350ms) */
+@keyframes modeSwitch {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-mode-switch {
+  animation: modeSwitch var(--dur-switch) var(--ease-out-expo) both;
+}
+
+/* Iteration 2: Splash Intro Sequence */
+@keyframes splashClipReveal {
+  from {
+    opacity: 0;
+    clip-path: inset(0 0 100% 0);
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+    transform: translateY(0);
+  }
+}
+
+@keyframes splashRingSpinIn {
+  from {
+    opacity: 0;
+    transform: scale(0.84) rotate(-90deg);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+}
+
+@keyframes splashReticleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.7);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.splash-emblem-in {
+  animation: splashRingSpinIn 440ms var(--ease-out-expo) both;
+}
+
+.splash-handle-in {
+  animation: splashClipReveal 300ms var(--ease-out-expo) 80ms both;
+}
+
+.splash-title-in {
+  animation: splashClipReveal 340ms var(--ease-out-expo) 150ms both;
+}
+
+.splash-cta-in {
+  animation: splashClipReveal 300ms var(--ease-out-expo) 230ms both;
+}
+
+.splash-reticle-in {
+  animation: splashReticleIn 360ms var(--ease-out-expo) 60ms both;
+}
+
+/* Iteration 3: Reusable Scroll-Reveal System */
+.reveal {
+  opacity: 0;
+  transform: translateY(12px);
+  transition:
+    opacity 280ms var(--ease-out-expo),
+    transform 280ms var(--ease-out-expo);
+}
+
+.reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* Iteration 4 & 10: Scroll-Linked Deck Fan-Out & Orbital SVG Draw */
+.deck-arc-line {
+  stroke-dasharray: 1200;
+  stroke-dashoffset: calc(1200 * (1 - var(--deck-progress, 0)));
+  transition: stroke-dashoffset 140ms var(--ease-out-expo);
+}
+
+.is-deck-visible .deck-arc-line {
+  stroke-dashoffset: 0;
+  transition: stroke-dashoffset 420ms var(--ease-out-expo);
+}
+
+.gateway-grid:not(.is-deck-visible) .arc-card {
+  opacity: calc(0.15 + 0.85 * var(--deck-progress, 0));
+  transform:
+    translateX(calc(var(--deck-stack-x, 0px) * (1 - var(--deck-progress, 0))))
+    translateY(calc(20px * (1 - var(--deck-progress, 0))))
+    scale(calc(0.92 + 0.08 * var(--deck-progress, 0)))
+    rotate(0deg);
+}
+
+@media (min-width: 768px) {
+  .gateway-grid:not(.is-deck-visible) .arc-card {
+    transform:
+      translateX(calc(var(--deck-stack-x, 0px) * (1 - var(--deck-progress, 0))))
+      translateY(calc(20px * (1 - var(--deck-progress, 0)) + var(--arc-y-tablet, 0px) * var(--deck-progress, 0)))
+      scale(calc(0.92 + 0.08 * var(--deck-progress, 0)))
+      rotate(calc(var(--arc-rotate-tablet, 0deg) * var(--deck-progress, 0)));
+  }
+}
+
+@media (min-width: 1280px) {
+  .gateway-grid:not(.is-deck-visible) .arc-card {
+    transform:
+      translateX(calc(var(--deck-stack-x, 0px) * (1 - var(--deck-progress, 0))))
+      translateY(calc(20px * (1 - var(--deck-progress, 0)) + var(--arc-y-desktop, 0px) * var(--deck-progress, 0)))
+      scale(calc(0.92 + 0.08 * var(--deck-progress, 0)))
+      rotate(calc(var(--arc-rotate-desktop, 0deg) * var(--deck-progress, 0)));
+  }
+}
+
+.arc-card:hover,
+.arc-card:focus-visible {
+  transition-delay: 0ms !important;
+}
+
+/* Iteration 5: Light-Sweep Sheen & Pointer Tilt */
+.arc-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    115deg,
+    transparent 30%,
+    rgba(240, 249, 255, 0.14) 50%,
+    transparent 70%
+  );
+  transform: translateX(-130%);
+  transition: transform 340ms var(--ease-out-expo);
+  z-index: 25;
+}
+
+.arc-card:hover::after {
+  transform: translateX(130%);
+}
+
+.arc-card:hover {
+  transform: perspective(900px) rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg))
+    rotate(0deg) translateY(-20px) scale(1.055);
+}
+
+.arc-card:active {
+  transform: perspective(900px) rotate(0deg) translateY(-16px) scale(0.985);
+}
+
+.deck-card-emblem {
+  transition: transform 200ms var(--ease-out-expo);
+}
+
+.arc-card:hover .deck-card-emblem {
+  transform: translate3d(var(--emblem-x, 0px), var(--emblem-y, 0px), 0) scale(1.03);
+}
+
+.deck-card-spotlight {
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    var(--card-glow, rgba(56, 189, 248, 0.24)),
+    transparent 70%
+  );
+}
+
+/* Iteration 6 & 14: Dock-to-Center Lock-On Selection & Scanline Wipe */
+.arc-card.is-locked-on {
+  transform: translateX(var(--dock-x, 0px)) rotate(0deg) translateY(-24px) scale(1.08) !important;
+  box-shadow: var(--glow-lock) !important;
+  transition:
+    transform 190ms var(--ease-out-expo),
+    box-shadow 190ms var(--ease-out-expo) !important;
+  z-index: 40;
+}
+
+.arc-card.is-locked-out {
+  opacity: 0.12 !important;
+  transform: scale(0.93) !important;
+  transition:
+    opacity 160ms var(--ease-out-expo),
+    transform 160ms var(--ease-out-expo) !important;
+}
+
+@keyframes scanlineWipe {
+  0% {
+    opacity: 0;
+    transform: translateY(-100%);
+  }
+  30% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(100vh);
+  }
+}
+
+.lock-scanline-wipe {
+  animation: scanlineWipe 220ms var(--ease-in-out-quart) both;
+}
+
+/* Iteration 7: Status Badge Pulse & Tag/Link Micro-motion */
+@keyframes statusPulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+.status-pulse {
+  animation: statusPulse 2.4s ease-in-out infinite;
+}
+
+.tag-chip {
+  transition:
+    transform 160ms var(--ease-out-expo),
+    border-color 160ms var(--ease-out-expo),
+    color 160ms var(--ease-out-expo);
+}
+
+.tag-chip:hover {
+  transform: translateY(-2px);
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+/* Iteration 8: TopHudBar Sliding Underline */
+.tab-underline {
+  transition:
+    transform var(--dur-switch) var(--ease-out-expo),
+    background-color var(--dur-switch) var(--ease-out-expo);
+}
+
+/* Iteration 9: TerminalCli Open/Close & Blinking Caret */
+@keyframes cliOpen {
+  0% {
+    opacity: 0;
+    transform: scale(0.96) translateY(8px);
+  }
+  45% {
+    opacity: 0.92;
+  }
+  65% {
+    opacity: 0.78;
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes cliClose {
+  from {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.97) translateY(6px);
+  }
+}
+
+@keyframes caretBlink {
+  0%,
+  49% {
+    opacity: 1;
+  }
+  50%,
+  100% {
+    opacity: 0;
+  }
+}
+
+.cli-panel-open {
+  animation: cliOpen 220ms var(--ease-out-expo) both;
+}
+
+.cli-panel-close {
+  animation: cliClose 160ms var(--ease-out-expo) both;
+}
+
+.cli-caret {
+  animation: caretBlink 1s step-end infinite;
+}
+
+/* Iteration 10: Copy Confirm Pop & Magnetic Buttons */
+@keyframes copyPop {
+  0% {
+    transform: scale(0.75);
+  }
+  60% {
+    transform: scale(1.12);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.copy-pop {
+  animation: copyPop 220ms var(--ease-spring) both;
+}
+
+.magnetic-btn {
+  transform: translate(var(--mag-x, 0px), var(--mag-y, 0px));
+  transition:
+    transform 180ms var(--ease-out-expo),
+    border-color var(--dur-card) var(--ease-out-expo),
+    background-color var(--dur-card) var(--ease-out-expo),
+    color var(--dur-card) var(--ease-out-expo);
+}
+
+/* Iteration 8 (Design): Scroll-driven #operator parallax layers */
+@keyframes operatorRisePrimary {
+  from {
+    transform: translateY(24px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@keyframes operatorRiseSecondary {
+  from {
+    transform: translateY(42px);
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .operator-layer-primary.is-visible {
+    animation: operatorRisePrimary linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+
+  .operator-layer-secondary.is-visible {
+    animation: operatorRiseSecondary linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 34%;
+  }
+}
+
+/* Iteration 16 (Design): CardContextMenu 140ms open / 100ms close & fine-pointer hint */
+@keyframes ctxMenuOpen {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes ctxMenuClose {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+
+.ctx-menu-open {
+  animation: ctxMenuOpen 140ms var(--ease-out-expo) both;
+}
+
+.ctx-menu-close {
+  animation: ctxMenuClose 100ms var(--ease-out-expo) both;
+}
+
+.fine-pointer-only {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .fine-pointer-only {
+    display: block;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .gateway-grid:not(.is-deck-visible) .arc-card {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .deck-arc-line {
+    stroke-dashoffset: 0 !important;
+    transition: none !important;
+  }
+  .arc-float-0,
+  .arc-float-1,
+  .arc-float-2,
+  .arc-float-3,
+  .arc-float-4,
+  .ring-cw,
+  .ring-ccw,
+  .animate-portal-boot,
+  .animate-hud-enter,
+  .animate-mode-switch,
+  .splash-emblem-in,
+  .splash-handle-in,
+  .splash-title-in,
+  .splash-cta-in,
+  .splash-reticle-in,
+  .lock-scanline-wipe,
+  .status-pulse,
+  .cli-panel-open,
+  .cli-panel-close,
+  .cli-caret,
+  .copy-pop,
+  .hud-backdrop::before,
+  .operator-layer-primary.is-visible,
+  .operator-layer-secondary.is-visible,
+  .ctx-menu-open,
+  .ctx-menu-close {
+    animation: none !important;
+  }
+  .magnetic-btn {
+    transform: none !important;
+    transition: none !important;
+  }
+  .tag-chip:hover {
+    transform: none !important;
+  }
+  .tab-underline {
+    transition: none !important;
+  }
+  .hud-card-interactive:hover,
+  .arc-card:hover {
+    transform: none !important;
+  }
+}
