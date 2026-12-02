@@ -1,9 +1,10 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Terminal } from 'lucide-react';
 import { AffiliationsAndLogs } from './components/AffiliationsAndLogs';
 import { CardContextMenu, CardContextMenuState } from './components/CardContextMenu';
 import { FooterComms } from './components/FooterComms';
 import { HeroBento } from './components/HeroBento';
+import { MissionControlOverlay } from './components/MissionControlOverlay';
 import { PortalGateway } from './components/PortalGateway';
 import { ProjectCard } from './components/ProjectCard';
 import { SplashCover } from './components/SplashCover';
@@ -54,6 +55,10 @@ export function App() {
   const [cliOpen, setCliOpen] = useState(false);
   const [cliPendingCmd, setCliPendingCmd] = useState<string | null>(null);
   const [contextMenu, setContextMenu] = useState<CardContextMenuState | null>(null);
+  const [overviewOpen, setOverviewOpen] = useState(false);
+  const [bgPressPos, setBgPressPos] = useState<{ x: number; y: number } | null>(null);
+  const bgPressTimerRef = useRef<number | null>(null);
+  const bgPressStartRef = useRef<{ x: number; y: number } | null>(null);
   const [lockingMode, setLockingMode] = useState<FlavorMode | null>(null);
   const [activeSection, setActiveSection] = useState<LandingSection>('splash');
   const [isScrolled, setIsScrolled] = useState(false);
@@ -182,6 +187,23 @@ export function App() {
         } else if (view !== 'gateway') {
           navigateView('gateway');
         }
+        return;
+      }
+
+      if (
+        e.key === 'Enter' &&
+        view === 'gateway' &&
+        !cliOpen &&
+        !overviewOpen &&
+        !contextMenu &&
+        !isTyping &&
+        !target?.closest('a, button, [role="button"], [role="menuitem"], [data-gateway-card]')
+      ) {
+        e.preventDefault();
+        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+        document.getElementById('operator')?.scrollIntoView({
+          behavior: reduced ? 'auto' : 'smooth',
+        });
       }
     };
     window.addEventListener('hashchange', onHashChange);
@@ -190,12 +212,57 @@ export function App() {
       window.removeEventListener('hashchange', onHashChange);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [view, cliOpen, navigateView]);
+  }, [view, cliOpen, overviewOpen, contextMenu, navigateView]);
 
   /* STAGE 01: LANDING PAGE — SPLASH COVER + OPERATOR DOSSIER + 5-CARD DECK + MISSION LOGS */
   if (view === 'gateway') {
+    const clearBgPress = () => {
+      if (bgPressTimerRef.current) {
+        window.clearTimeout(bgPressTimerRef.current);
+        bgPressTimerRef.current = null;
+      }
+      bgPressStartRef.current = null;
+      setBgPressPos(null);
+    };
+
     return (
-      <div className="hud-backdrop relative min-h-screen bg-[#04070D] text-[#F0F9FF]">
+      <div
+        className="hud-backdrop relative min-h-screen bg-[#04070D] text-[#F0F9FF]"
+        onPointerDown={(e) => {
+          if (overviewOpen || cliOpen || contextMenu) return;
+          if (e.pointerType === 'mouse' && e.button !== 0) return;
+          if (
+            (e.target as HTMLElement | null)?.closest(
+              'a, button, input, textarea, [role="button"], [role="menu"], article, [data-gateway-card]'
+            )
+          ) {
+            return;
+          }
+          bgPressStartRef.current = { x: e.clientX, y: e.clientY };
+          setBgPressPos({ x: e.clientX, y: e.clientY });
+          bgPressTimerRef.current = window.setTimeout(() => {
+            clearBgPress();
+            setOverviewOpen(true);
+          }, 450);
+        }}
+        onPointerMove={(e) => {
+          const start = bgPressStartRef.current;
+          if (!start) return;
+          if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) {
+            clearBgPress();
+          }
+        }}
+        onPointerUp={clearBgPress}
+        onPointerCancel={clearBgPress}
+      >
+        {bgPressPos && (
+          <span
+            aria-hidden="true"
+            style={{ left: `${bgPressPos.x}px`, top: `${bgPressPos.y}px` }}
+            className="pointer-events-none fixed z-50 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#38BDF8]/80 bg-[#38BDF8]/10 shadow-[0_0_18px_rgba(56,189,248,0.45)]"
+          />
+        )}
+        <div className={`stage-shell ${overviewOpen ? 'stage-minimised' : ''}`}>
         <header
           className={`sticky top-0 z-40 border-b transition-colors duration-200 ${
             isScrolled
@@ -357,6 +424,22 @@ export function App() {
         )}
 
         <FooterComms mode="cybersec" />
+        </div>
+
+        <MissionControlOverlay
+          isOpen={overviewOpen}
+          onClose={() => setOverviewOpen(false)}
+          onJumpSection={(sectionId) => {
+            const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+            window.setTimeout(() => {
+              document.getElementById(sectionId)?.scrollIntoView({
+                behavior: reduced ? 'auto' : 'smooth',
+              });
+            }, 60);
+          }}
+          onSelectTrack={handleSelectWithLockOn}
+          onOpenCli={() => setCliOpen(true)}
+        />
 
         <CardContextMenu
           menu={contextMenu}

@@ -850,6 +850,145 @@
   }
 }
 
+/* MacBook-style Mission Control 4-Side Overview Animations */
+:root {
+  --ease-macos: cubic-bezier(0.32, 0.72, 0, 1);
+}
+
+@keyframes mcBackdropIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes mcBackdropOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes mcSlideTop {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -48px, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes mcSlideBottom {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 48px, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes mcSlideLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-56px, 0, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes mcSlideRight {
+  from {
+    opacity: 0;
+    transform: translate3d(56px, 0, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.mc-backdrop-open {
+  animation: mcBackdropIn 320ms var(--ease-macos) both;
+}
+
+.mc-backdrop-close {
+  animation: mcBackdropOut 240ms var(--ease-macos) both;
+}
+
+.mc-from-top {
+  animation: mcSlideTop 380ms var(--ease-macos) both;
+}
+
+.mc-from-bottom {
+  animation: mcSlideBottom 380ms var(--ease-macos) both;
+}
+
+.mc-from-left {
+  animation: mcSlideLeft 380ms var(--ease-macos) 30ms both;
+}
+
+.mc-from-right {
+  animation: mcSlideRight 380ms var(--ease-macos) 30ms both;
+}
+
+.mc-backdrop-close .mc-from-top {
+  animation: mcSlideTop 220ms var(--ease-macos) reverse both;
+}
+
+.mc-backdrop-close .mc-from-bottom {
+  animation: mcSlideBottom 220ms var(--ease-macos) reverse both;
+}
+
+.mc-backdrop-close .mc-from-left {
+  animation: mcSlideLeft 220ms var(--ease-macos) reverse both;
+}
+
+.mc-backdrop-close .mc-from-right {
+  animation: mcSlideRight 220ms var(--ease-macos) reverse both;
+}
+
+.mc-space-card {
+  border-radius: 10px;
+  transition:
+    transform 220ms var(--ease-macos),
+    border-color 220ms ease-out,
+    box-shadow 220ms var(--ease-macos);
+}
+
+.mc-space-card:hover {
+  transform: translateY(-3px) scale(1.015);
+}
+
+.stage-minimised {
+  transform: scale(0.42);
+  transform-origin: center center;
+  opacity: 0.78;
+  border-radius: 16px;
+  overflow: hidden;
+  pointer-events: none;
+  box-shadow:
+    0 40px 100px rgba(0, 0, 0, 0.78),
+    0 0 0 1px rgba(56, 189, 248, 0.45);
+}
+
+.stage-shell {
+  transition:
+    transform 400ms var(--ease-macos),
+    opacity 320ms var(--ease-macos),
+    border-radius 400ms var(--ease-macos),
+    box-shadow 400ms var(--ease-macos);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reveal,
   .gateway-grid:not(.is-deck-visible) .arc-card {
@@ -886,8 +1025,15 @@
   .operator-layer-primary.is-visible,
   .operator-layer-secondary.is-visible,
   .ctx-menu-open,
-  .ctx-menu-close {
+  .ctx-menu-close,
+  .mc-from-top,
+  .mc-from-bottom,
+  .mc-from-left,
+  .mc-from-right {
     animation: none !important;
+  }
+  .stage-shell {
+    transition: none !important;
   }
   .magnetic-btn {
     transform: none !important;
