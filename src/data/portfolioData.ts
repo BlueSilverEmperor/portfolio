@@ -42,8 +42,8 @@ export const PROFILE = {
   phone: '8088053103',
   githubUrl: 'https://github.com/BlueSilverEmperor',
   linkedinUrl: 'https://www.linkedin.com/in/sridhar-sahu-bluesilveremperor/',
-  email: 'mailto:sridharsahu.dev@gmail.com',
-  emailLabel: 'sridharsahu.dev@gmail.com',
+  email: 'mailto:sridharsahu.nov07@gmail.com',
+  emailLabel: 'sridharsahu.nov07@gmail.com',
   resumeUrl: '#resume-slot',
 };
 
@@ -71,7 +71,7 @@ export const FLAVOR_META: Record<
       'eBPF container telemetry, 6G ISAC RF security prototypes, zero-overhead pure-C data structure engines, and COA hardware simulators.',
     telemetryTag: 'TRACK 01 // KERNEL + SDR + PURE-C',
     sectionTitle: 'KERNEL, HARDWARE & RESEARCH UNITS',
-    unitBadgeLabel: '04 DEPLOYED UNITS',
+    unitBadgeLabel: '05 UNITS',
   },
   cybersec: {
     code: 'PROTOCOL 02 // CYBERSEC & OPS',
@@ -83,7 +83,7 @@ export const FLAVOR_META: Record<
       'Zero-trust P2P relays, containerized intrusion containment, Web3 EIP-712 transaction firewalls, and automated digital asset protection.',
     telemetryTag: 'TRACK 02 // DEFENSE + ZERO-TRUST + WEB3',
     sectionTitle: 'CYBERSEC & TACTICAL OPS UNITS',
-    unitBadgeLabel: '04 DEPLOYED UNITS',
+    unitBadgeLabel: '05 UNITS',
   },
   asura: {
     code: 'PROTOCOL 03 // ASURA SYSTEMS — MODULE INITIALIZATION PENDING',
@@ -107,7 +107,7 @@ export const FLAVOR_META: Record<
       'Relational Django/HTMX marketplaces, FastAPI intelligence dashboards, Manifest V3 Chrome extensions, and local LLM desktop tooling.',
     telemetryTag: 'TRACK 04 // WEB + API + EXTENSION',
     sectionTitle: 'FULL-STACK & APPLICATION UNITS',
-    unitBadgeLabel: '04 DEPLOYED UNITS',
+    unitBadgeLabel: '06 UNITS',
   },
   spatial: {
     code: 'PROTOCOL 05 // 3D & SIMULATION',
@@ -161,8 +161,13 @@ export const PROJECTS_BY_FLAVOR: Record<FlavorMode, ProjectUnit[]> = {
       tags: ['ADALM-Pluto SDR', '6G ISAC', 'RF Security', 'Python'],
       links: [
         {
+          label: 'Live App',
+          href: 'https://spec-aegis-6g.vercel.app',
+          variant: 'primary',
+        },
+        {
           label: 'GitHub Repo',
-          href: 'https://github.com/BlueSilverEmperor',
+          href: 'https://github.com/BlueSilverEmperor/spec-aegis-6g',
           variant: 'secondary',
         },
       ],
@@ -170,12 +175,34 @@ export const PROJECTS_BY_FLAVOR: Record<FlavorMode, ProjectUnit[]> = {
     {
       id: 'dual-engine-library',
       unitCode: 'UNIT-03',
-      title: 'DUAL-ENGINE LIBRARY & TOLL PLAZA PURE-C SYSTEMS',
+      title: 'DUAL-ENGINE LIBRARY INVENTORY & DUE-DATE TRACKER',
       subtitle: 'dual-engine-library // Role: p4',
       status: 'DEPLOYED',
       summary:
-        'Zero-overhead pure-C data structure engines: Dual-Engine Library Inventory & Due-Date Tracker (Role p4: controller & integration layer combining BST catalog indexing + Min-Heap priority queues) and a circular-queue Toll Plaza Management System with Raylib GUIs.',
-      tags: ['C', 'BST & Min-Heap', 'Circular Queue', 'Raylib'],
+        'Zero-overhead pure-C controller and integration engine (Role p4) combining BST catalog indexing with Min-Heap priority queues for real-time due-date tracking and an interactive flow visualizer.',
+      tags: ['C', 'BST & Min-Heap', 'Data Structures', 'Flow Visualizer'],
+      links: [
+        {
+          label: 'Live App',
+          href: 'https://dual-engine-library.vercel.app',
+          variant: 'primary',
+        },
+        {
+          label: 'GitHub Repo',
+          href: 'https://github.com/BlueSilverEmperor/dual-engine-library',
+          variant: 'secondary',
+        },
+      ],
+    },
+    {
+      id: 'toll-plaza-c',
+      unitCode: 'UNIT-04',
+      title: 'TOLL PLAZA MANAGEMENT SYSTEM',
+      subtitle: 'Pure-C Circular Queue & Raylib GUI',
+      status: 'DEPLOYED',
+      summary:
+        'Deterministic pure-C traffic lane and toll queue simulation powered by circular queues and a real-time Raylib desktop interface.',
+      tags: ['C', 'Circular Queue', 'Raylib', 'Systems'],
       links: [
         {
           label: 'GitHub Repo',
@@ -186,7 +213,7 @@ export const PROJECTS_BY_FLAVOR: Record<FlavorMode, ProjectUnit[]> = {
     },
     {
       id: 'silicontree-coa',
-      unitCode: 'UNIT-04',
+      unitCode: 'UNIT-05',
       title: 'SILICONTREE COA & HARDWARE SECURITY SIMULATOR',
       subtitle: 'Processor Pipeline & Memory Hierarchy Lab',
       status: 'ACTIVE',
@@ -195,8 +222,13 @@ export const PROJECTS_BY_FLAVOR: Record<FlavorMode, ProjectUnit[]> = {
       tags: ['Python', 'Flask', 'Computer Architecture', 'Hardware Security'],
       links: [
         {
+          label: 'Live App',
+          href: 'https://silicontree.vercel.app',
+          variant: 'primary',
+        },
+        {
           label: 'GitHub Repo',
-          href: 'https://github.com/BlueSilverEmperor',
+          href: 'https://github.com/BlueSilverEmperor/SiliconTree',
           variant: 'secondary',
         },
       ],
@@ -236,8 +268,13 @@ export const PROJECTS_BY_FLAVOR: Record<FlavorMode, ProjectUnit[]> = {
       tags: ['Python', 'Docker', 'iptables', 'SHAP', 'Streamlit'],
       links: [
         {
+          label: 'Live App',
+          href: 'https://specter-aegis.vercel.app',
+          variant: 'primary',
+        },
+        {
           label: 'GitHub Repo',
-          href: 'https://github.com/BlueSilverEmperor',
+          href: 'https://github.com/BlueSilverEmperor/Specter-AEGIS',
           variant: 'secondary',
         },
       ],
@@ -253,25 +290,57 @@ export const PROJECTS_BY_FLAVOR: Record<FlavorMode, ProjectUnit[]> = {
       tags: ['Solidity', 'EIP-712', 'Web3 Security', 'TypeScript'],
       links: [
         {
+          label: 'Live App',
+          href: 'https://prana-v1-tau.vercel.app',
+          variant: 'primary',
+        },
+        {
           label: 'GitHub Repo',
-          href: 'https://github.com/BlueSilverEmperor',
+          href: 'https://github.com/BlueSilverEmperor/Prana-v1',
           variant: 'secondary',
         },
       ],
     },
     {
-      id: 'wraith-secretvault',
+      id: 'wraith-dap',
       unitCode: 'UNIT-04',
-      title: 'WRAITH & SECRETVAULT',
-      subtitle: 'Solution Challenge 2026 & Silicon Rush 3.0',
+      title: 'WRAITH ANTI-PIRACY ENGINE',
+      subtitle: 'Solution Challenge 2026',
       status: 'DEPLOYED',
       summary:
-        'Wraith automated digital asset protection and sports media piracy detection engine (Solution Challenge 2026) alongside SecretVault, built during the Silicon Rush 3.0 24-hour hackathon at PES University.',
-      tags: ['Perceptual Hashing', 'Security Automation', 'Python', 'Cryptography'],
+        'Automated digital asset protection and sports media piracy detection engine built for Solution Challenge 2026 using perceptual hashing and real-time stream fingerprinting.',
+      tags: ['Perceptual Hashing', 'Security Automation', 'Python', 'Computer Vision'],
       links: [
         {
+          label: 'Live App',
+          href: 'https://wraith-dap.vercel.app',
+          variant: 'primary',
+        },
+        {
           label: 'GitHub Repo',
-          href: 'https://github.com/BlueSilverEmperor',
+          href: 'https://github.com/BlueSilverEmperor/Lag_Launch',
+          variant: 'secondary',
+        },
+      ],
+    },
+    {
+      id: 'secretvault',
+      unitCode: 'UNIT-05',
+      title: 'SECRETVAULT (AXION)',
+      subtitle: 'Silicon Rush 3.0 · PES University',
+      status: 'DEPLOYED',
+      summary:
+        'Encrypted document and file locker suite built during the Silicon Rush 3.0 24-hour hackathon at PES University.',
+      tags: ['Cryptography', 'Security', 'Python', 'File Locker'],
+      links: [
+        {
+          label: 'Live App',
+          href: 'https://silicon-rush.vercel.app',
+          variant: 'primary',
+        },
+        {
+          label: 'GitHub Repo',
+          href: 'https://github.com/BlueSilverEmperor/Silicon-rush',
           variant: 'secondary',
         },
       ],
@@ -337,32 +406,64 @@ export const PROJECTS_BY_FLAVOR: Record<FlavorMode, ProjectUnit[]> = {
       tags: ['Django', 'HTMX', 'Tailwind CSS', 'Supabase PostgreSQL', 'S3', 'Railway'],
       links: [
         {
+          label: 'Live App',
+          href: 'https://gdg1-campus-marketplace.vercel.app',
+          variant: 'primary',
+        },
+        {
           label: 'GitHub Repo',
-          href: 'https://github.com/BlueSilverEmperor',
+          href: 'https://github.com/BlueSilverEmperor/gdg1',
           variant: 'secondary',
         },
       ],
     },
     {
-      id: 'climaflow-dayflow',
+      id: 'climaflow',
       unitCode: 'UNIT-02',
-      title: 'CLIMAFLOW & DAYFLOW HRMS',
-      subtitle: 'Team CODESTORM & Odoo x NMIT Lead',
+      title: 'CLIMAFLOW',
+      subtitle: 'TechSprint Hackathon · Team CODESTORM',
       status: 'DEPLOYED',
       summary:
-        'ClimaFlow air-intelligence dashboard and environmental routing tool (TechSprint Hackathon, Team CODESTORM) alongside Dayflow HRMS enterprise workflow platform (Odoo x NMIT Hackathon Team Lead).',
-      tags: ['Python', 'FastAPI', 'Flask', 'MySQL', 'Google Maps API'],
+        'Air-intelligence dashboard and environmental routing tool engineered with Team CODESTORM for the TechSprint Hackathon.',
+      tags: ['Python', 'Flask', 'Google Maps API', 'Telemetry'],
       links: [
         {
+          label: 'Live App',
+          href: 'https://climaflow-live.vercel.app',
+          variant: 'primary',
+        },
+        {
           label: 'GitHub Repo',
-          href: 'https://github.com/BlueSilverEmperor',
+          href: 'https://github.com/BlueSilverEmperor/ClimaFlow',
+          variant: 'secondary',
+        },
+      ],
+    },
+    {
+      id: 'dayflow-hrms',
+      unitCode: 'UNIT-03',
+      title: 'DAYFLOW HRMS',
+      subtitle: 'Odoo x NMIT Hackathon · Team Lead',
+      status: 'DEPLOYED',
+      summary:
+        'Enterprise human-resource and attendance/payroll workflow platform built as Team Lead for the Odoo x NMIT Hackathon.',
+      tags: ['Python', 'Flask', 'MySQL', 'Docker'],
+      links: [
+        {
+          label: 'Live App',
+          href: 'https://oodo-hrms.vercel.app',
+          variant: 'primary',
+        },
+        {
+          label: 'GitHub Repo',
+          href: 'https://github.com/BlueSilverEmperor/oodo',
           variant: 'secondary',
         },
       ],
     },
     {
       id: 'meet-debate-stage',
-      unitCode: 'UNIT-03',
+      unitCode: 'UNIT-04',
       title: 'MEET DEBATE STAGE (CHROME EXTENSION)',
       subtitle: 'Manifest V3 Google Meet HUD',
       status: 'DEPLOYED',
@@ -378,18 +479,45 @@ export const PROJECTS_BY_FLAVOR: Record<FlavorMode, ProjectUnit[]> = {
       ],
     },
     {
-      id: 'sage-spare-parts',
-      unitCode: 'UNIT-04',
-      title: 'S.A.G.E. & THE SPARE PARTS DESK',
-      subtitle: 'Local LLM Desktop & Cypher 2026 Engine',
+      id: 'sage-assistant',
+      unitCode: 'UNIT-05',
+      title: 'S.A.G.E.',
+      subtitle: 'Local LLM Desktop Assistant',
       status: 'ACTIVE',
       summary:
-        'S.A.G.E. localized desktop assistant powered by local LLMs (Ollama) and The Spare Parts Desk supply-chain workflow engine built for Cypher 2026.',
-      tags: ['Python', 'FastAPI', 'Ollama', 'CustomTkinter', 'Streamlit'],
+        'Localized desktop assistant powered by local LLMs (Ollama) with modular voice/text automation and a responsive web interface.',
+      tags: ['Python', 'FastAPI', 'Ollama', 'CustomTkinter'],
       links: [
         {
+          label: 'Live App',
+          href: 'https://heusk-sage.vercel.app',
+          variant: 'primary',
+        },
+        {
           label: 'GitHub Repo',
-          href: 'https://github.com/BlueSilverEmperor',
+          href: 'https://github.com/BlueSilverEmperor/S.A.G.E',
+          variant: 'secondary',
+        },
+      ],
+    },
+    {
+      id: 'spare-parts-desk',
+      unitCode: 'UNIT-06',
+      title: 'THE SPARE PARTS DESK (NAVORA)',
+      subtitle: 'Cypher 2026 Supply-Chain Engine',
+      status: 'ACTIVE',
+      summary:
+        'Autonomous supply-chain copilot and inventory workflow engine built for Cypher 2026.',
+      tags: ['Python', 'FastAPI', 'Supply Chain', 'Automation'],
+      links: [
+        {
+          label: 'Live App',
+          href: 'https://navora-taupe.vercel.app',
+          variant: 'primary',
+        },
+        {
+          label: 'GitHub Repo',
+          href: 'https://github.com/BlueSilverEmperor/navora',
           variant: 'secondary',
         },
       ],
@@ -458,8 +586,13 @@ export const PROJECTS_BY_FLAVOR: Record<FlavorMode, ProjectUnit[]> = {
       tags: ['Python', 'Weibull Modeling', 'Simulation', 'Data Visualization'],
       links: [
         {
+          label: 'Live App',
+          href: 'https://voltvigil.vercel.app',
+          variant: 'primary',
+        },
+        {
           label: 'GitHub Repo',
-          href: 'https://github.com/BlueSilverEmperor',
+          href: 'https://github.com/BlueSilverEmperor/VoltVigil',
           variant: 'secondary',
         },
       ],

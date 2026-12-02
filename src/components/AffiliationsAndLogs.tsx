@@ -10,7 +10,7 @@ export const AffiliationsAndLogs: React.FC = () => {
     <section
       id="mission-logs"
       aria-labelledby="mission-logs-heading"
-      className="hud-card hud-reticle mt-10 p-5 sm:p-6"
+      className="hud-card hud-reticle hud-surface-chamfer mt-10 p-5 sm:p-6"
     >
       <div className="flex items-center justify-between border-b border-[var(--border-hud)] pb-3">
         <div className="flex items-center gap-2">
@@ -22,7 +22,9 @@ export const AffiliationsAndLogs: React.FC = () => {
             VERIFIED MILESTONES &amp; MISSION LOGS
           </h2>
         </div>
-        <span className="font-mono text-[11px] text-[var(--text-muted)]">05 ENTRIES</span>
+        <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
+          0{MISSION_LOGS.length} ENTRIES
+        </span>
       </div>
 
       <div ref={ref} className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">

@@ -398,13 +398,13 @@ export function App() {
         {/* Compact Track Header */}
         <section
           aria-labelledby="units-heading"
-          className="hud-card hud-reticle animate-hud-enter mb-6 p-5 sm:p-6"
+          className="hud-card hud-reticle hud-surface-chamfer animate-hud-enter mb-6 p-5 sm:p-6"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="font-mono text-xs font-semibold tracking-widest text-[var(--accent-primary)]">
               {meta.code}
             </span>
-            <span className="border border-[var(--accent-secondary)]/40 bg-[var(--accent-secondary-soft)] px-2.5 py-0.5 font-mono text-[11px] font-semibold tracking-wider text-[var(--accent-secondary)]">
+            <span className="border border-[var(--accent-secondary)]/40 bg-[var(--accent-secondary-soft)] px-2.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums tracking-wider text-[var(--accent-secondary)]">
               {meta.unitBadgeLabel}
             </span>
           </div>

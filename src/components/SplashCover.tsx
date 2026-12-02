@@ -1,6 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown } from 'lucide-react';
-import { PROFILE } from '../data/portfolioData';
+import { PROFILE, PROJECTS_BY_FLAVOR, TRACK_ORDER } from '../data/portfolioData';
+
+const ACTIVE_UNIT_COUNT = Object.values(PROJECTS_BY_FLAVOR)
+  .flat()
+  .filter((p) => p.status !== 'STAGING').length;
+const TRACK_COUNT = TRACK_ORDER.length;
 
 export const SplashCover: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -130,11 +135,19 @@ export const SplashCover: React.FC = () => {
           <span
             className="absolute left-0 top-0 h-5 w-5 border-l border-t border-[#38BDF8]/35"
             style={{ transform: `translate(${-reticleOffset}px, ${-reticleOffset}px)` }}
-          />
+          >
+            <span className="absolute left-2 top-1.5 hidden font-mono text-[9px] tracking-widest text-[#38BDF8]/60 sm:inline">
+              SYS.READY
+            </span>
+          </span>
           <span
             className="absolute right-0 top-0 h-5 w-5 border-r border-t border-[#38BDF8]/35"
             style={{ transform: `translate(${reticleOffset}px, ${-reticleOffset}px)` }}
-          />
+          >
+            <span className="absolute right-2 top-1.5 hidden font-mono text-[9px] tracking-widest text-[#38BDF8]/60 sm:inline">
+              HUD.v2
+            </span>
+          </span>
           <span
             className="absolute bottom-0 left-0 h-5 w-5 border-b border-l border-[#818CF8]/35"
             style={{ transform: `translate(${-reticleOffset}px, ${reticleOffset}px)` }}
@@ -234,6 +247,25 @@ export const SplashCover: React.FC = () => {
             {PROFILE.name.toUpperCase()}
           </h1>
 
+          {/* Computed Telemetry Pills */}
+          <div
+            className="splash-cta-in mt-5 flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] tabular-nums"
+            style={{
+              transform: `translateY(${ctaY.toFixed(1)}px)`,
+              opacity: contentOpacity,
+            }}
+          >
+            <span className="border border-white/[0.1] bg-[#0B1120]/80 px-2.5 py-1 text-[#94A3B8]">
+              PROTOCOLS: <strong className="text-[#38BDF8]">0{TRACK_COUNT}</strong>
+            </span>
+            <span className="border border-white/[0.1] bg-[#0B1120]/80 px-2.5 py-1 text-[#94A3B8]">
+              ACTIVE UNITS: <strong className="text-[#10B981]">{ACTIVE_UNIT_COUNT}</strong>
+            </span>
+            <span className="border border-white/[0.1] bg-[#0B1120]/80 px-2.5 py-1 text-[#94A3B8]">
+              NMIT <span className="text-[#F0F9FF]">// 2029</span>
+            </span>
+          </div>
+
           <a
             href="#operator"
             onClick={handleEnterClick}
@@ -253,7 +285,7 @@ export const SplashCover: React.FC = () => {
               e.currentTarget.style.removeProperty('--mag-x');
               e.currentTarget.style.removeProperty('--mag-y');
             }}
-            className="splash-cta-in magnetic-btn mt-8 inline-flex min-h-[48px] items-center gap-2.5 border border-[#38BDF8]/70 bg-[#38BDF8]/15 px-7 py-3 font-mono text-xs font-semibold tracking-[0.2em] text-[#F0F9FF] shadow-[0_0_26px_rgba(56,189,248,0.22)] hover:border-[#38BDF8] hover:bg-[#38BDF8]/25 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+            className="splash-cta-in magnetic-btn mt-6 inline-flex min-h-[48px] items-center gap-2.5 border border-[#38BDF8]/70 bg-[#38BDF8]/15 px-7 py-3 font-mono text-xs font-semibold tracking-[0.2em] text-[#F0F9FF] shadow-[0_0_26px_rgba(56,189,248,0.22)] hover:border-[#38BDF8] hover:bg-[#38BDF8]/25 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
             style={{
               transform: `translateY(${ctaY.toFixed(1)}px) translate(var(--mag-x, 0px), var(--mag-y, 0px))`,
               opacity: contentOpacity,

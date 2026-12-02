@@ -315,7 +315,7 @@ export const TerminalCli: React.FC<TerminalCliProps> = ({
       onClick={requestClose}
     >
       <div
-        className={`flex h-[460px] w-full max-w-3xl flex-col overflow-hidden border border-[#1E3A5F] bg-[#050912] shadow-[0_24px_70px_-15px_rgba(56,189,248,0.28)] ${
+        className={`hud-surface-chamfer flex h-[460px] w-full max-w-3xl flex-col overflow-hidden border border-white/[0.12] bg-[#050912]/95 shadow-[0_24px_70px_-15px_rgba(56,189,248,0.28)] ${
           closing ? 'cli-panel-close' : 'cli-panel-open'
         }`}
         onClick={(e) => {
@@ -324,19 +324,19 @@ export const TerminalCli: React.FC<TerminalCliProps> = ({
         }}
       >
         {/* Terminal Title Bar */}
-        <div className="flex items-center justify-between border-b border-[#1E3A5F] bg-[#0B1120] px-4 py-2.5">
-          <div className="flex items-center gap-2 font-mono text-xs font-semibold tracking-wider text-[#F0F9FF]">
+        <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#0B1120] px-4 py-2.5">
+          <div className="flex items-center gap-2.5 font-mono text-xs font-semibold tracking-wider text-[#F0F9FF]">
             <Terminal className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
             <span>BLUESILVEREMPEROR // TACTICAL CLI</span>
-            <span className="hidden text-[10px] text-slate-400 sm:inline">
-              (TAB autocomplete · ESC close)
+            <span className="hidden border border-[#10B981]/30 bg-[#10B981]/10 px-1.5 py-0.5 text-[10px] text-[#10B981] sm:inline">
+              SHELL // READY
             </span>
           </div>
           <button
             type="button"
             onClick={requestClose}
             aria-label="Close CLI"
-            className="inline-flex h-8 w-8 items-center justify-center border border-[#1E3A5F] bg-[#050912] text-slate-300 transition-colors hover:border-[#F43F5E] hover:text-[#F43F5E]"
+            className="inline-flex h-8 w-8 items-center justify-center border border-[#1E3A5F] bg-[#050912] text-slate-300 transition-colors hover:border-[#F43F5E] hover:text-[#F43F5E] active:scale-[0.97]"
           >
             <X className="h-4 w-4" aria-hidden="true" />
           </button>

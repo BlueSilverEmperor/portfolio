@@ -52,7 +52,7 @@ export const HeroBento: React.FC = () => {
       <div ref={ref} className="grid grid-cols-1 gap-4 lg:grid-cols-12">
         {/* Operator Identity & Direct Comms */}
         <div
-          className={`hud-card hud-reticle reveal operator-layer-primary flex flex-col justify-between p-5 sm:p-6 lg:col-span-8 ${
+          className={`hud-card hud-reticle hud-surface-chamfer reveal operator-layer-primary flex flex-col justify-between p-5 sm:p-6 lg:col-span-8 ${
             inView ? 'is-visible' : ''
           }`}
         >
@@ -145,7 +145,7 @@ export const HeroBento: React.FC = () => {
                 <p className="font-mono text-[10px] font-semibold tracking-wider text-[var(--text-muted)]">
                   VERIFIED ARCHIVE
                 </p>
-                <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center font-mono">
+                <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center font-mono tabular-nums">
                   <div className="border border-[var(--border-hud)]/70 bg-[var(--bg-card)] px-1.5 py-1.5">
                     <div className="text-sm font-bold text-[#38BDF8]">{animatedUnits}</div>
                     <div className="text-[9px] text-[var(--text-muted)]">ACTIVE</div>
@@ -243,7 +243,7 @@ export const HeroBento: React.FC = () => {
 
         {/* Community & Leadership Badges */}
         <div
-          className={`hud-card hud-reticle reveal operator-layer-secondary flex flex-col justify-between p-5 sm:p-6 lg:col-span-4 ${
+          className={`hud-card hud-reticle hud-surface-chamfer reveal operator-layer-secondary flex flex-col justify-between p-5 sm:p-6 lg:col-span-4 ${
             inView ? 'is-visible' : ''
           }`}
           style={{ transitionDelay: '60ms' }}

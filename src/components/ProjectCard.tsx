@@ -1,5 +1,4 @@
-import React, { useRef } from 'react';
-import { ArrowUpRight, FolderGit2 } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
 import { FlavorMode, ProjectUnit } from '../data/portfolioData';
 import { ContextMenuTarget } from './CardContextMenu';
 import { isPlaceholderHref } from '../utils/links';
@@ -23,7 +22,31 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   onOpenContextMenu,
 }) => {
   const longPressTimerRef = useRef<number | null>(null);
-  const touchStartPosRef = useRef<{ x: number; y: number } | null>(null);
+  const pressStartPosRef = useRef<{ x: number; y: number } | null>(null);
+  const [isPressing, setIsPressing] = useState(false);
+  const [pressNotice, setPressNotice] = useState<string | null>(null);
+
+  const deployedLink =
+    project.links.find((l) => l.variant === 'primary' && !isPlaceholderHref(l.href)) ??
+    project.links.find((l) => !isPlaceholderHref(l.href)) ??
+    null;
+
+  const clearLongPress = () => {
+    if (longPressTimerRef.current) {
+      window.clearTimeout(longPressTimerRef.current);
+      longPressTimerRef.current = null;
+    }
+    pressStartPosRef.current = null;
+    setIsPressing(false);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (longPressTimerRef.current) {
+        window.clearTimeout(longPressTimerRef.current);
+      }
+    };
+  }, []);
   const statusStyles =
     project.status === 'FINALIST' || project.status === 'STAGING'
       ? 'border-[var(--accent-secondary)]/50 bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]'
@@ -58,43 +81,33 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           );
         }
       }}
-      onTouchStart={(e) => {
-        const touch = e.touches[0];
-        if (!touch) return;
-        touchStartPosRef.current = { x: touch.clientX, y: touch.clientY };
-        const targetEl = e.currentTarget;
+      onPointerDown={(e) => {
+        if (e.pointerType === 'mouse' && e.button !== 0) return;
+        if ((e.target as HTMLElement | null)?.closest('a, button')) return;
+        pressStartPosRef.current = { x: e.clientX, y: e.clientY };
+        setIsPressing(true);
         longPressTimerRef.current = window.setTimeout(() => {
-          onOpenContextMenu?.(
-            { kind: 'project', mode, project },
-            touch.clientX,
-            touch.clientY,
-            targetEl
-          );
+          clearLongPress();
+          if (deployedLink) {
+            const win = window.open(deployedLink.href, '_blank', 'noopener,noreferrer');
+            if (!win) {
+              window.location.assign(deployedLink.href);
+            }
+          } else {
+            setPressNotice('Deployed link coming soon');
+            window.setTimeout(() => setPressNotice(null), 1800);
+          }
         }, 500);
       }}
-      onTouchMove={(e) => {
-        const touch = e.touches[0];
-        const start = touchStartPosRef.current;
-        if (!touch || !start) return;
-        if (Math.hypot(touch.clientX - start.x, touch.clientY - start.y) > 10) {
-          if (longPressTimerRef.current) {
-            window.clearTimeout(longPressTimerRef.current);
-            longPressTimerRef.current = null;
-          }
+      onPointerMove={(e) => {
+        const start = pressStartPosRef.current;
+        if (!start) return;
+        if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) {
+          clearLongPress();
         }
       }}
-      onTouchEnd={() => {
-        if (longPressTimerRef.current) {
-          window.clearTimeout(longPressTimerRef.current);
-          longPressTimerRef.current = null;
-        }
-      }}
-      onTouchCancel={() => {
-        if (longPressTimerRef.current) {
-          window.clearTimeout(longPressTimerRef.current);
-          longPressTimerRef.current = null;
-        }
-      }}
+      onPointerUp={clearLongPress}
+      onPointerCancel={clearLongPress}
       onMouseMove={(e) => {
         if (
           window.matchMedia('(pointer: coarse)').matches ||
@@ -108,12 +121,27 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         e.currentTarget.style.setProperty('--py', `${py.toFixed(1)}%`);
       }}
       onMouseLeave={(e) => {
+        clearLongPress();
         e.currentTarget.style.removeProperty('--px');
         e.currentTarget.style.removeProperty('--py');
       }}
       className="hud-card hud-reticle hud-card-interactive animate-hud-enter group/card flex h-full flex-col justify-between overflow-hidden p-5 sm:p-6"
       style={{ animationDelay: `${index * 70}ms` }}
     >
+      {/* Long-press charge hairline */}
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px] origin-left bg-[var(--accent-primary)] transition-transform duration-500 ease-linear"
+        style={{ transform: `scaleX(${isPressing ? 1 : 0})` }}
+        aria-hidden="true"
+      />
+      {pressNotice && (
+        <div
+          role="status"
+          className="pointer-events-none absolute right-3 top-3 z-30 border border-[var(--accent-secondary)]/60 bg-[var(--bg-canvas)]/95 px-2.5 py-1 font-mono text-[10px] tracking-wider text-[var(--accent-secondary)]"
+        >
+          {pressNotice}
+        </div>
+      )}
       <div
         className="project-card-spotlight pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-200 group-hover/card:opacity-100"
         aria-hidden="true"
@@ -176,54 +204,6 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             </span>
           )}
         </div>
-
-        {project.links.length > 0 && (
-          <div className="mt-4 flex flex-wrap items-center gap-2">
-            {project.links.map((link) =>
-              isPlaceholderHref(link.href) ? (
-                <button
-                  key={link.label}
-                  type="button"
-                  disabled
-                  aria-disabled="true"
-                  title={`${link.label} — Coming soon`}
-                  className="inline-flex min-h-[44px] cursor-not-allowed items-center gap-2 border border-[var(--border-hud)] bg-[var(--bg-card-elevated)]/70 px-3.5 py-2 font-mono text-xs font-medium text-[var(--text-muted)] opacity-75"
-                >
-                  <FolderGit2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{link.label}</span>
-                  <span className="border border-[var(--border-hud)] px-1.5 py-0.5 text-[10px]">
-                    SOON
-                  </span>
-                </button>
-              ) : (
-                <a
-                  key={link.label}
-                  href={link.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className={`group/link inline-flex min-h-[44px] items-center gap-2 border px-3.5 py-2 font-mono text-xs font-semibold transition-colors duration-200 active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] ${
-                    link.variant === 'primary'
-                      ? 'border-[var(--accent-primary)] bg-[var(--accent-primary-soft)] text-[var(--text-primary)] hover:bg-[var(--accent-primary)] hover:text-[#04070D]'
-                      : 'border-[var(--border-hud)] bg-[var(--bg-card-elevated)] text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]'
-                  }`}
-                >
-                  {link.variant === 'primary' ? (
-                    <ArrowUpRight
-                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
-                      aria-hidden="true"
-                    />
-                  ) : (
-                    <FolderGit2
-                      className="h-3.5 w-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  )}
-                  <span>{link.label}</span>
-                </a>
-              )
-            )}
-          </div>
-        )}
       </div>
     </article>
   );

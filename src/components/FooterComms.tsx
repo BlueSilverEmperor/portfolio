@@ -13,7 +13,7 @@ export const FooterComms: React.FC<FooterCommsProps> = ({ mode }) => {
   return (
     <footer
       id="comms"
-      className="mt-10 border-t border-[var(--border-hud)] bg-[var(--bg-card)]/60 py-8"
+      className="mt-12 border-t border-white/[0.08] bg-[#090E1A]/85 py-8 backdrop-blur-md"
     >
       <div className="mx-auto flex max-w-6xl flex-col gap-6 px-4 sm:px-6 md:flex-row md:items-center md:justify-between">
         <div>

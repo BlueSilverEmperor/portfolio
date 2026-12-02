@@ -45,14 +45,14 @@ export const TopHudBar: React.FC<TopHudBarProps> = ({
   }, [mode]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[var(--border-hud)] bg-[var(--bg-canvas)]/85 backdrop-blur-md transition-colors duration-[250ms]">
+    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[var(--bg-canvas)]/85 backdrop-blur-md transition-colors duration-[250ms]">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
         <div className="flex items-center gap-2">
           <button
             type="button"
             data-gateway-back
             onClick={onReturnGateway}
-            className="inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--border-hud)] bg-[var(--bg-card)] px-3 py-1.5 font-mono text-xs font-semibold tracking-wider text-[var(--text-primary)] transition-colors duration-200 hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--border-hud)] bg-[var(--bg-card)] px-3 py-1.5 font-mono text-xs font-semibold tracking-wider text-[var(--text-primary)] transition-colors duration-200 hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
             aria-label="Return to Operator Profile and Project Deck"
           >
             <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
@@ -63,7 +63,7 @@ export const TopHudBar: React.FC<TopHudBarProps> = ({
             type="button"
             data-cli-trigger
             onClick={onOpenCli}
-            className="inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--border-hud)] bg-[var(--bg-card)] px-3 py-1.5 font-mono text-xs font-semibold tracking-wider text-[#38BDF8] transition-colors duration-200 hover:border-[#38BDF8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+            className="inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--border-hud)] bg-[var(--bg-card)] px-3 py-1.5 font-mono text-xs font-semibold tracking-wider text-[#38BDF8] transition-colors duration-200 hover:border-[#38BDF8] active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
             aria-label="Open Tactical CLI"
           >
             <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
