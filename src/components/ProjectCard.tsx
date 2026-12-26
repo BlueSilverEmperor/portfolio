@@ -1,6 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React from 'react';
+import { ExternalLink, Github } from 'lucide-react';
 import { FlavorMode, ProjectUnit } from '../data/portfolioData';
 import { ContextMenuTarget } from './CardContextMenu';
+import { useInView } from '../hooks/useInView';
 import { isPlaceholderHref } from '../utils/links';
 
 interface ProjectCardProps {
@@ -21,32 +23,9 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   index,
   onOpenContextMenu,
 }) => {
-  const longPressTimerRef = useRef<number | null>(null);
-  const pressStartPosRef = useRef<{ x: number; y: number } | null>(null);
-  const [isPressing, setIsPressing] = useState(false);
-  const [pressNotice, setPressNotice] = useState<string | null>(null);
+  const { ref: cardRef, inView } = useInView(0.12);
 
-  const deployedLink =
-    project.links.find((l) => l.variant === 'primary' && !isPlaceholderHref(l.href)) ??
-    project.links.find((l) => !isPlaceholderHref(l.href)) ??
-    null;
-
-  const clearLongPress = () => {
-    if (longPressTimerRef.current) {
-      window.clearTimeout(longPressTimerRef.current);
-      longPressTimerRef.current = null;
-    }
-    pressStartPosRef.current = null;
-    setIsPressing(false);
-  };
-
-  useEffect(() => {
-    return () => {
-      if (longPressTimerRef.current) {
-        window.clearTimeout(longPressTimerRef.current);
-      }
-    };
-  }, []);
+  const visibleLinks = project.links.filter((l) => !isPlaceholderHref(l.href));
   const statusStyles =
     project.status === 'FINALIST' || project.status === 'STAGING'
       ? 'border-[var(--accent-secondary)]/50 bg-[var(--accent-secondary-soft)] text-[var(--accent-secondary)]'
@@ -58,6 +37,11 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
   const hiddenTags = project.tags.slice(maxVisibleTags);
 
   return (
+    <div
+      ref={cardRef}
+      className={`reveal ${inView ? 'is-visible' : ''} h-full`}
+      style={{ transitionDelay: `${index * 70}ms` }}
+    >
     <article
       tabIndex={0}
       onContextMenu={(e) => {
@@ -81,33 +65,6 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
           );
         }
       }}
-      onPointerDown={(e) => {
-        if (e.pointerType === 'mouse' && e.button !== 0) return;
-        if ((e.target as HTMLElement | null)?.closest('a, button')) return;
-        pressStartPosRef.current = { x: e.clientX, y: e.clientY };
-        setIsPressing(true);
-        longPressTimerRef.current = window.setTimeout(() => {
-          clearLongPress();
-          if (deployedLink) {
-            const win = window.open(deployedLink.href, '_blank', 'noopener,noreferrer');
-            if (!win) {
-              window.location.assign(deployedLink.href);
-            }
-          } else {
-            setPressNotice('Deployed link coming soon');
-            window.setTimeout(() => setPressNotice(null), 1800);
-          }
-        }, 500);
-      }}
-      onPointerMove={(e) => {
-        const start = pressStartPosRef.current;
-        if (!start) return;
-        if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) {
-          clearLongPress();
-        }
-      }}
-      onPointerUp={clearLongPress}
-      onPointerCancel={clearLongPress}
       onMouseMove={(e) => {
         if (
           window.matchMedia('(pointer: coarse)').matches ||
@@ -121,27 +78,11 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
         e.currentTarget.style.setProperty('--py', `${py.toFixed(1)}%`);
       }}
       onMouseLeave={(e) => {
-        clearLongPress();
         e.currentTarget.style.removeProperty('--px');
         e.currentTarget.style.removeProperty('--py');
       }}
-      className="hud-card hud-reticle hud-card-interactive animate-hud-enter group/card flex h-full flex-col justify-between overflow-hidden p-5 sm:p-6"
-      style={{ animationDelay: `${index * 70}ms` }}
+      className="hud-card hud-reticle hud-card-interactive group/card flex h-full flex-col justify-between overflow-hidden p-5 sm:p-6"
     >
-      {/* Long-press charge hairline */}
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 z-20 h-[2px] origin-left bg-[var(--accent-primary)] transition-transform duration-500 ease-linear"
-        style={{ transform: `scaleX(${isPressing ? 1 : 0})` }}
-        aria-hidden="true"
-      />
-      {pressNotice && (
-        <div
-          role="status"
-          className="pointer-events-none absolute right-3 top-3 z-30 border border-[var(--accent-secondary)]/60 bg-[var(--bg-canvas)]/95 px-2.5 py-1 font-mono text-[10px] tracking-wider text-[var(--accent-secondary)]"
-        >
-          {pressNotice}
-        </div>
-      )}
       <div
         className="project-card-spotlight pointer-events-none absolute inset-0 z-0 opacity-0 transition-opacity duration-200 group-hover/card:opacity-100"
         aria-hidden="true"
@@ -183,6 +124,33 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             {project.metaNote}
           </p>
         )}
+
+        {project.media?.src && (
+          <div className="hud-surface-chamfer relative mt-4 aspect-video w-full overflow-hidden border border-[var(--border-hud)] bg-[var(--bg-canvas)]">
+            <span className="pointer-events-none absolute left-1.5 top-1.5 z-10 h-2 w-2 border-l border-t border-[var(--accent-primary)]" aria-hidden="true" />
+            <span className="pointer-events-none absolute right-1.5 top-1.5 z-10 h-2 w-2 border-r border-t border-[var(--accent-primary)]" aria-hidden="true" />
+            <span className="pointer-events-none absolute bottom-1.5 left-1.5 z-10 h-2 w-2 border-b border-l border-[var(--accent-secondary)]" aria-hidden="true" />
+            <span className="pointer-events-none absolute bottom-1.5 right-1.5 z-10 h-2 w-2 border-b border-r border-[var(--accent-secondary)]" aria-hidden="true" />
+            {project.media.type === 'video' ? (
+              <video
+                src={project.media.src}
+                poster={project.media.poster}
+                autoPlay
+                loop
+                muted
+                playsInline
+                className="h-full w-full object-cover"
+              />
+            ) : (
+              <img
+                src={project.media.src}
+                alt={project.media.alt || `${project.title} preview`}
+                loading="lazy"
+                className="h-full w-full object-cover"
+              />
+            )}
+          </div>
+        )}
       </div>
 
       <div className="relative z-10 mt-5 border-t border-[var(--border-hud)] pt-4">
@@ -204,7 +172,37 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({
             </span>
           )}
         </div>
+
+        {visibleLinks.length > 0 && (
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-[var(--border-hud)]/70 pt-3.5">
+            {visibleLinks.map((link) => {
+              const isSource = /github|repo|source/i.test(link.label);
+              const buttonLabel = isSource ? 'Source' : 'Live demo';
+              return (
+                <a
+                  key={link.href + link.label}
+                  href={link.href}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={
+                    link.variant === 'primary'
+                      ? 'inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--accent-primary)]/60 bg-[var(--accent-primary-soft)] px-3.5 py-2 font-mono text-xs font-semibold text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]'
+                      : 'inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--border-hud)] bg-[var(--bg-card-elevated)] px-3.5 py-2 font-mono text-xs font-medium text-[var(--text-primary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] active:scale-[0.98] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]'
+                  }
+                >
+                  {isSource ? (
+                    <Github className="h-3.5 w-3.5" aria-hidden="true" />
+                  ) : (
+                    <ExternalLink className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+                  )}
+                  <span>{buttonLabel}</span>
+                </a>
+              );
+            })}
+          </div>
+        )}
       </div>
     </article>
+    </div>
   );
 };

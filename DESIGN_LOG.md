@@ -320,3 +320,9 @@
 - **Files Changed:** `src/data/portfolioData.ts`, `src/components/AsuraSystemView.tsx`, `src/components/CardContextMenu.tsx`, `src/index.css`, `DESIGN_LOG.md`
 - **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-CCH5NqWi.js 276.55 kB`). Playwright on `#asura` verified `hasComingSoon: false`, `hasTodoConfirm: false`, `hasUnconfirmedStatus: false`, `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors.
 - **Skills Used:** `ponytail`, `senior-frontend`, `browser-automation-playwright`
+
+### Task 6 — Discoverability (Visible Live Demo & Source Buttons)
+- **Task & Pass Condition:** Removed card long-press external link launching from `ProjectCard.tsx` and rendered visible `Live demo` and `Source` buttons (`min-h-[44px]`, filtered with `!isPlaceholderHref`), keeping right-click/`Shift+F10` context menu and background Mission Control as optional shortcuts.
+- **Files Changed:** `src/components/ProjectCard.tsx`, `DESIGN_LOG.md`
+- **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-loV6KOwT.js 276.47 kB`). Playwright on `#cybersec` verified `liveDemoBtns: 4`, `sourceBtns: 5`, `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors.
+- **Skills Used:** `ponytail`, `senior-frontend`, `browser-automation-playwright`
