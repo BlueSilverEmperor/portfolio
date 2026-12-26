@@ -1,5 +1,21 @@
 # DESIGN LOG // SRIDHAR SAHU PORTFOLIO
 
+## Skills used
+- **Already present (verified & read):**
+  - `ponytail` (`C:\Users\sridh\.gemini\config\skills\ponytail\SKILL.md`) — surgical diff discipline and file-scope boundaries (protecting existing card layouts)
+  - `frontend-design` (`C:\Users\sridh\.gemini\config\skills\frontend-design\SKILL.md`) — visual direction, bento proportions, typographic hierarchy, anti-generic rules
+  - `improve-animations` (`C:\Users\sridh\.gemini\config\skills\improve-animations\SKILL.md`) — motion heuristics, cubic-bezier curves, 150ms micro-interactions, `prefers-reduced-motion`
+  - `emil-design-eng` (`C:\Users\sridh\.gemini\config\skills\emil-design-eng\SKILL.md`) — Emil Kowalski UI polish, press feedback, and animation restraint
+  - `ui-design-system` (`C:\Users\sridh\.gemini\config\skills\ui-design-system\SKILL.md`) — design tokens, surface elevation tiers, 4px/8px scale, WCAG AA contrast
+  - `systems-portfolio-ui` (`C:\Users\sridh\.gemini\config\skills\systems-portfolio-ui\SKILL.md`) — dark obsidian systems/cybersecurity HUD craft
+  - `senior-frontend` (`C:\Users\sridh\.gemini\config\skills\senior-frontend\SKILL.md`) — component modularity, keyboard focus, clean state architecture
+  - `design-to-code` (`C:\Users\sridh\.gemini\config\skills\design-to-code\SKILL.md`) — responsive breakpoint matrix, zero CLS, semantic HTML5 landmarks
+  - `browser-automation-playwright` (`C:\Users\sridh\.gemini\config\skills\browser-automation-playwright\SKILL.md`) — Playwright desktop/mobile DOM, overflow, and console audit
+  - `react-best-practices` (`C:\Users\sridh\.gemini\config\plugins\vercel-plugin\skills\react-best-practices\SKILL.md`) — React rendering and bundle discipline
+- **Newly installed:** None (all required skills were already present locally).
+- **Could not install:** None.
+- **Constraint precedence:** Hard Constraints (Cyber-Celestial HUD identity, no fabricated data, `transform`/`opacity` only, `prefers-reduced-motion` parity, Lighthouse `>= 90`) override any generic skill guidance.
+
 ## Backlog
 - [x] 1. Design tokens pass: type scale, spacing scale, radii, border & glow tokens
 - [x] 2. Hierarchy and noise reduction: single focal point per screen, lower decorative opacity, ~65ch readable body text
@@ -171,3 +187,112 @@
 - **Before/After:** Confirmed zero console errors, zero horizontal overflow across `390px` / `768px` / `1440px`, and all 4 Lighthouse categories >= 90.
 - **Verification:** `npm run build` passed (`dist/assets/index-QF8NBHAh.css 44.83 kB`, `dist/assets/index-Bwz2R1US.js 242.88 kB`); Lighthouse scores: **Performance 94**, **Accessibility 100**, **Best Practices 100**, **SEO 92**; Playwright verified `390x844` (`overflow: false`), `768x1024` (`overflow: false`), `reducedMotionMatch: true` (`emblemAnim: "none"`, `backdropAnim: "none"`), and `0` console errors.
 - **Follow-ups:** None — all 17 backlog items complete.
+
+
+---
+
+## Master Loop v3 Backlog (Equal-Weight Deck)
+- [x] 1. Reconcile counters: single source of truth `getPortfolioCounts()` with precise labels (Total / Deployed / Active)
+- [x] 2. Placeholder links (`resumeUrl`, `Citadel-drivelink`) clean disabled states + single `TODO` list
+- [x] 3. Asura Stage 02 inline-SVG system view (`ASURA-01..04`, status badges from config)
+- [x] 4. Asura status-driven motion (BUILT steady glow, IN PROGRESS slow pulse, PLANNED dashed outline) + data-flow packets
+- [x] 5. Asura node hover/focus (highlight connected lines, dim rest, detail panel, arrow keys, Esc)
+- [x] 6. Citadel relationship block linking `Citadel_CLI`, `Citadel Relay`, `Citadel-drivelink` to ASURA-03
+- [x] 7. Deck equal-weight polish across all 5 cards (uniform sizing, hover, focus-visible, press, lock-on, fan-out, float)
+- [x] 8. Optional media slot on every project page (hidden if no media exists, zero fake footage)
+- [x] 9. Long-press progress ring (500ms on cards, 450ms on background), cancellable
+- [x] 10. CLI discoverability: `>_` hint with one-time dismissible in-memory tooltip
+- [x] 11. Splash noise audit: pause ambient loops after intro for single focal motion
+- [x] 12. Plain `#<track>` anchors only, no new routing
+- [x] 13. Final QA: Lighthouse >= 90, 390/768/1440, keyboard, reduced-motion, 4x CPU throttle, unused CSS/will-change, Constraint 11 word search
+
+### v3 Iteration 1 — Reconcile Counters
+- **What/Why:** Added `getPortfolioCounts()` in `src/data/portfolioData.ts` as the single source of truth (`totalUnits: 24`, `deployedUnits: 13`, `activeUnits: 7`, `stagingUnits: 4`, `trackCount: 5`, `milestoneCount: 5`) and wired `SplashCover.tsx`, `HeroBento.tsx`, and `MissionControlOverlay.tsx` to use identical computed labels (`TOTAL`, `DEPLOYED`, `ACTIVE`).
+- **Files:** `src/data/portfolioData.ts`, `src/components/SplashCover.tsx`, `src/components/HeroBento.tsx`, `src/components/MissionControlOverlay.tsx`, `DESIGN_LOG.md`
+- **Before/After:** Eliminated the `16` vs `24` mismatch; every view now reports `24 Total / 13 Deployed / 7 Active` from one computed function.
+- **Verification:** `npm run build` passed (`dist/assets/index-DadxpALm.css 50.66 kB`, `dist/assets/index-h6jOUC_n.js 256.11 kB`); Playwright verified `1440x900` (`overflow1440: false`), `768x1024` (`overflow768: false`), `390x844` (`overflow390: false`, `opStats: ["24", "13", "7"]`), `0` console errors.
+- **Skills applied:** `ponytail`, `ui-design-system`, `react-best-practices`
+- **Follow-ups:** Proceed to v3 Iteration 2 (Placeholder links & single TODO list).
+
+### v3 Iteration 2 — Placeholder Links & Centralized TODO List
+- **What/Why:** Centralized all pending user-supplied items into `PORTFOLIO_TODOS` in `src/data/portfolioData.ts` (`resumeUrl`, `Citadel-drivelink`, Asura subsystem statuses/wording, optional unit media) and verified all placeholder destinations render as clean disabled `COMING SOON` / `Soon` controls via `isPlaceholderHref`.
+- **Files:** `src/data/portfolioData.ts`, `DESIGN_LOG.md`
+- **Before/After:** Pending URLs never act as dead links and are tracked in one canonical `PORTFOLIO_TODOS` array.
+- **Verification:** `npm run build` passed (`dist/assets/index-DadxpALm.css 50.66 kB`, `dist/assets/index-h6jOUC_n.js 256.11 kB`); Playwright verified `opStats: ["24", "13", "7"]`, `disabledBtns: ["Resume PDFCOMING SOON", "Resume (Soon)"]`, `overflow1440: false`, `0` console errors.
+- **Skills applied:** `ponytail`, `ui-design-system`, `senior-frontend`
+- **Follow-ups:** Proceed to v3 Iteration 3 (Asura Stage 02 inline-SVG system view).
+
+### v3 Iteration 3 — Asura Stage 02 Inline-SVG System View
+- **What/Why:** Replaced Asura's empty staging slots in Stage 02 with `src/components/AsuraSystemView.tsx` driven by `ASURA_SYSTEM_NODES` (`ASURA-01` Core Orchestrator, `ASURA-02` Chaos Recon Subsystem, `ASURA-03` Citadel Defense Matrix, `ASURA-04` Neural HUD & Telemetry Bus) and `ASURA_CITADEL_RELATION` in `src/data/portfolioData.ts`, rendering an inline-SVG 4-node architecture topology and a 2x2 subsystem card grid matching the visual density of the other tracks.
+- **Files:** `src/data/portfolioData.ts`, `src/components/AsuraSystemView.tsx`, `src/App.tsx`, `DESIGN_LOG.md`
+- **Before/After:** `#asura` now presents a structured, config-driven system architecture view instead of four `[DUMMY]`/`[STAGING]` placeholders.
+- **Verification:** `npm run build` passed (`dist/assets/index-BKw43eXr.css 51.04 kB`, `dist/assets/index-3Z3Hc8x-.js 261.37 kB`); Playwright on `#asura` verified `hasSvg: true`, all 4 subsystem cards (`Core Orchestrator`, `Chaos Recon Subsystem`, `Citadel Defense Matrix`, `Neural HUD & Telemetry Bus`) with config status badges (`IN PROGRESS`, `BUILT`), `HEADER`/`MAIN`/`FOOTER` `scrollWidth === clientWidth` (`375px` at `390x844`), and `0` console errors.
+- **Skills applied:** `ponytail`, `frontend-design`, `systems-portfolio-ui`, `design-to-code`
+- **Follow-ups:** Proceed to v3 Iteration 4 (Asura status-driven motion & transform-only data-flow packets).
+
+### v3 Iteration 5 — Asura Node Hover/Focus, Detail Panel & Keyboard Navigation
+- **What/Why:** Added hover/focus/click inspection on `ASURA-01..04` SVG nodes in `src/components/AsuraSystemView.tsx`: highlights connected bus lines (`#38BDF8`), dims unrelated lines/nodes, opens a concise detail panel (code, title, status badge, purpose, link slot via `isPlaceholderHref`), and supports `ArrowLeft`/`ArrowRight`/`ArrowUp`/`ArrowDown` navigation plus `Escape` to close the panel without exiting `#asura`.
+- **Files:** `src/components/AsuraSystemView.tsx`, `DESIGN_LOG.md`
+- **Before/After:** Subsystems are now interactively inspectable via pointer or keyboard with full connected-edge highlighting.
+- **Verification:** `npm run build` passed (`dist/assets/index-BA5fsD1U.css 52.20 kB`, `dist/assets/index-CuQ3-2pq.js 265.00 kB`); Playwright verified `ArrowRight` -> `ASURA-02 details` (`hiLines: 2`, `dimmedLines: 3`, `mainOverflow: false`), `Escape` -> `regionAfterEsc: false` while staying on `http://localhost:5173/#asura`, `0` new console errors.
+- **Skills applied:** `ponytail`, `senior-frontend`, `ui-design-system`
+- **Follow-ups:** Proceed to v3 Iteration 6 (Citadel relationship block linking `Citadel_CLI`, `Citadel Relay`, `Citadel-drivelink` to `ASURA-03`).
+
+### v3 Iteration 6 — Citadel Relationship Block Linked to ASURA-03
+- **What/Why:** Added the `CITADEL SUITE INTEGRATION (ASURA-03)` relationship block below the Asura subsystem grid in `src/components/AsuraSystemView.tsx` driven by `ASURA_CITADEL_RELATION` (`TODO: confirm` wording in `src/data/portfolioData.ts`), linking `Citadel_CLI` and `Citadel Relay` back to `#cybersec` and rendering `Citadel-drivelink` in a clean disabled `DRIVE LINK // COMING SOON` state.
+- **Files:** `src/components/AsuraSystemView.tsx`, `DESIGN_LOG.md`
+- **Before/After:** The Cybersec Citadel tools and Asura's defense matrix (`ASURA-03`) are now explicitly cross-linked without dead links.
+- **Verification:** `npm run build` passed (`dist/assets/index-D-DT6Lp8.css 52.29 kB`, `dist/assets/index-Cv48Tgrx.js 267.29 kB`); Playwright verified `hasCitadelSection: true`, `labels: ["CITADEL SUITE INTEGRATION (ASURA-03)", "Citadel_CLI", "Citadel Relay", "Citadel-drivelink"]`, `disabledDrive: true`, `mainOverflow: false` at `1440x900` and `390x844`.
+- **Skills applied:** `ponytail`, `ui-design-system`, `systems-portfolio-ui`
+- **Follow-ups:** Proceed to v3 Iteration 7 (Deck equal-weight polish across all 5 cards).
+
+### v3 Iteration 7 — Equal-Weight Deck Polish
+- **What/Why:** Removed `isCenterStaging` enlargement, `order-first`/`col-span-2` mobile re-ordering, special rose border, and `STAGING // DUMMY MODULE` framing from `asura` in `src/components/PortalGateway.tsx`, giving all 5 deck cards (`kernel`, `cybersec`, `asura`, `fullstack`, `spatial`) identical dimensions, `[1]..[5]` badges, `[ INITIALIZE ... ]` CTAs, `active:scale-[0.985]` press state, hover, focus-visible, lock-on, and fan-out/float timing.
+- **Files:** `src/components/PortalGateway.tsx`, `DESIGN_LOG.md`
+- **Before/After:** Every protocol card on the 5-card arc deck now carries equal visual weight and uniform interaction states.
+- **Verification:** `npm run build` passed (`dist/assets/index-DDwaaoio.css 51.68 kB`, `dist/assets/index-Dg94m2rA.js 266.80 kB`); Playwright verified all 5 cards are `201x267` with `border: rgb(30, 58, 95)` at `1440x900` (`overflow1440: false`) and `152px` wide at `390x844`.
+- **Skills applied:** `ponytail`, `frontend-design`, `ui-design-system`, `emil-design-eng`
+- **Follow-ups:** Proceed to v3 Iteration 8 (Optional media slot on project pages, hidden if absent).
+
+### v3 Iteration 8 — Optional Chamfered Media Slot on Project Cards
+- **What/Why:** Added optional `media?: ProjectMedia` (`image` or muted-loop `video`) to `ProjectUnit` in `src/data/portfolioData.ts` and a chamfered corner-reticle `aspect-video` frame in `src/components/ProjectCard.tsx` that renders only when `project.media?.src` is provided and stays completely hidden otherwise.
+- **Files:** `src/data/portfolioData.ts`, `src/components/ProjectCard.tsx`, `DESIGN_LOG.md`
+- **Before/After:** Units can display real screenshots or muted loops in a consistent HUD frame without showing empty placeholders when media is absent.
+- **Verification:** `npm run build` passed (`dist/assets/index-SxGkhsZr.css 51.79 kB`, `dist/assets/index-Dv6eQyQr.js 267.92 kB`); Playwright on `#cybersec` verified `articleCount: 5`, `mediaSlotCount: 0` (no fake placeholders), `mainOverflow: false`.
+- **Skills applied:** `ponytail`, `ui-design-system`, `design-to-code`
+- **Follow-ups:** Proceed to v3 Iteration 9 (Long-press progress ring: 500ms on cards, 450ms on background, cancellable).
+
+### v3 Iteration 10 — CLI Discoverability Tooltip
+- **What/Why:** Added a one-time dismissible in-memory `>_ Press / for CLI` tooltip (`cliHintDismissed` state, zero `localStorage`/`sessionStorage`) anchored below `[ >_ CLI ]` in `src/App.tsx`; auto-dismisses when the CLI opens or when `×` is clicked.
+- **Files:** `src/App.tsx`, `DESIGN_LOG.md`
+- **Before/After:** First-time visitors immediately see the `/` shortcut without cluttering the header or persisting storage.
+- **Verification:** `npm run build` passed (`dist/assets/index-CEr7sFJf.css 52.43 kB`, `dist/assets/index-CNd8FR8P.js 269.35 kB`); Playwright verified `hasHint: true`, `text: ">_ Press / for CLI×"`, `hintAfterDismiss: false`, `overflow1440: false`.
+- **Skills applied:** `ponytail`, `ui-design-system`, `emil-design-eng`
+- **Follow-ups:** Proceed to v3 Iteration 11 (Splash noise audit: pause ambient loops after intro for single focal motion).
+
+### v3 Iteration 12 — Plain `#<track>` Hash Anchors Audit
+- **What/Why:** Audited `src/App.tsx`, `src/components/TopHudBar.tsx`, `src/components/AsuraSystemView.tsx`, and `package.json`: zero router packages installed, and all 5 track views resolve strictly via plain `#kernel`, `#cybersec`, `#asura`, `#fullstack`, and `#spatial` hash anchors.
+- **Files:** `DESIGN_LOG.md`
+- **Before/After:** Confirmed zero new routing mechanisms were introduced across the pass.
+- **Verification:** `npm run build` passed (`dist/assets/index-XY66jSkb.css 52.45 kB`, `dist/assets/index-DReasYRG.js 269.63 kB`); Playwright verified `#kernel` -> `data-flavor="kernel"` and `#spatial` -> `data-flavor="spatial"`.
+- **Skills applied:** `ponytail`, `senior-frontend`
+- **Follow-ups:** Proceed to v3 Iteration 13 (Final QA: Lighthouse, 390/768/1440, keyboard, reduced-motion, 4x CPU throttle, unused CSS/will-change, Constraint 11 word search).
+
+### v3 Iteration 13 — Final Performance & QA
+- **What/Why:** Completed final QA across Lighthouse (`vite preview --port 4173`), Playwright viewports (`1440x900`, `768x1024`, `390x844`), keyboard-only navigation, `prefers-reduced-motion: reduce`, 4x CPU throttling, `will-change` audit (`SplashCover.tsx:115` conditional only), and Hard Constraint 11 word search (`flagship|final year|featured` -> 0 matches). Eliminated `0.147` font-swap CLS by switching Google Fonts in `index.html` to `display=optional` and added `overflow-x-hidden` on `main` (`src/App.tsx`) and `#project-deck` (`src/components/PortalGateway.tsx`) for zero mobile overflow.
+- **Files:** `index.html`, `src/App.tsx`, `src/components/PortalGateway.tsx`, `DESIGN_LOG.md`
+- **Before/After:** Performance jumped from 85–88 (`CLS=0.147`) to **93** (`CLS=0`) with `mainOverflow390: false`.
+- **Verification:** `npm run build` passed (`dist/assets/index-DHO8WAw4.css 52.49 kB`, `dist/assets/index-Kg8yq4iN.js 269.66 kB`); Lighthouse scores: **Performance 93**, **Accessibility 100**, **Best Practices 100**, **SEO 92**; Playwright verified `1440x900` (`mainOverflow: false`), `768x1024` (`mainOverflow: false`), `390x844` (`mainOverflow390: false`), `prefers-reduced-motion: reduce` (`backdropAnim: "none"`), and 4x CPU throttle (`cliOpen: true`).
+- **Skills applied:** `ponytail`, `browser-automation-playwright`, `senior-frontend`
+- **Follow-ups:** None — all 13 Master Loop v3 backlog items complete.
+
+
+---
+
+## Recruiter Clarity Loop
+
+### Task 1 — Resume Button & Placeholder Hiding
+- **Task & Pass Condition:** Working `Resume PDF` button on the splash, dossier, top bars, and footer when `PROFILE.resumeUrl` is a real PDF URL; hide all Resume buttons when no PDF URL is provided (`isPlaceholderHref(PROFILE.resumeUrl)`).
+- **Files Changed:** `src/components/SplashCover.tsx`, `src/components/HeroBento.tsx`, `src/App.tsx`, `src/components/TopHudBar.tsx`, `src/components/FooterComms.tsx`, `DESIGN_LOG.md`
+- **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-CcIMVLmf.js 270.68 kB`). Playwright verified `resumeCount: 0` and `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors, keyboard `Tab` focus works, and `prefers-reduced-motion: reduce` yields `emblemAnim: "none"`.
+- **Skills Used:** `ponytail`, `senior-frontend`, `browser-automation-playwright`

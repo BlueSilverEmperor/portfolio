@@ -12,30 +12,22 @@ import {
 } from 'lucide-react';
 import {
   AFFILIATIONS,
-  MISSION_LOGS,
+  getPortfolioCounts,
   PROFILE,
-  PROJECTS_BY_FLAVOR,
-  TRACK_ORDER,
 } from '../data/portfolioData';
 import { useCountUp } from '../hooks/useCountUp';
 import { useInView } from '../hooks/useInView';
 import { isPlaceholderHref } from '../utils/links';
 
+const COUNTS = getPortfolioCounts();
+
 export const HeroBento: React.FC = () => {
   const [copiedField, setCopiedField] = useState<'phone' | 'email' | null>(null);
   const { ref, inView } = useInView(0.12);
 
-  const allProjects = Object.values(PROJECTS_BY_FLAVOR).flat();
-  const activeUnitCount = allProjects.filter((p) => p.status !== 'STAGING').length;
-  const trackCount = TRACK_ORDER.length;
-  const liveTrackCount = TRACK_ORDER.filter((t) =>
-    PROJECTS_BY_FLAVOR[t].some((p) => p.status !== 'STAGING')
-  ).length;
-  const milestoneCount = MISSION_LOGS.length;
-
-  const animatedUnits = useCountUp(activeUnitCount, inView, 750);
-  const animatedTracks = useCountUp(trackCount, inView, 650);
-  const animatedLogs = useCountUp(milestoneCount, inView, 650);
+  const animatedTotal = useCountUp(COUNTS.totalUnits, inView, 750);
+  const animatedDeployed = useCountUp(COUNTS.deployedUnits, inView, 700);
+  const animatedActive = useCountUp(COUNTS.activeUnits, inView, 650);
 
   const handleCopy = (field: 'phone' | 'email', value: string) => {
     navigator.clipboard?.writeText(value).catch(() => {});
@@ -147,41 +139,43 @@ export const HeroBento: React.FC = () => {
                 </p>
                 <div className="mt-1.5 grid grid-cols-3 gap-1.5 text-center font-mono tabular-nums">
                   <div className="border border-[var(--border-hud)]/70 bg-[var(--bg-card)] px-1.5 py-1.5">
-                    <div className="text-sm font-bold text-[#38BDF8]">{animatedUnits}</div>
-                    <div className="text-[9px] text-[var(--text-muted)]">ACTIVE</div>
+                    <div className="text-sm font-bold text-[#38BDF8]">{animatedTotal}</div>
+                    <div className="text-[9px] text-[var(--text-muted)]">TOTAL</div>
                     <div className="mt-1 h-[2px] w-full bg-[#1E3A5F]/50" aria-hidden="true">
                       <div
                         className="h-full origin-left bg-[#38BDF8] transition-transform duration-700 ease-out"
                         style={{
                           transform: `scaleX(${
-                            inView ? (activeUnitCount / Math.max(allProjects.length, 1)).toFixed(2) : 0
+                            inView ? (COUNTS.nonStagingUnits / Math.max(COUNTS.totalUnits, 1)).toFixed(2) : 0
                           })`,
                         }}
                       />
                     </div>
                   </div>
                   <div className="border border-[var(--border-hud)]/70 bg-[var(--bg-card)] px-1.5 py-1.5">
-                    <div className="text-sm font-bold text-[#10B981]">{animatedTracks}</div>
-                    <div className="text-[9px] text-[var(--text-muted)]">TRACKS</div>
+                    <div className="text-sm font-bold text-[#10B981]">{animatedDeployed}</div>
+                    <div className="text-[9px] text-[var(--text-muted)]">DEPLOYED</div>
                     <div className="mt-1 h-[2px] w-full bg-[#1E3A5F]/50" aria-hidden="true">
                       <div
                         className="h-full origin-left bg-[#10B981] transition-transform duration-700 ease-out"
                         style={{
                           transform: `scaleX(${
-                            inView ? (liveTrackCount / Math.max(trackCount, 1)).toFixed(2) : 0
+                            inView ? (COUNTS.deployedUnits / Math.max(COUNTS.totalUnits, 1)).toFixed(2) : 0
                           })`,
                         }}
                       />
                     </div>
                   </div>
                   <div className="border border-[var(--border-hud)]/70 bg-[var(--bg-card)] px-1.5 py-1.5">
-                    <div className="text-sm font-bold text-[var(--text-primary)]">{animatedLogs}</div>
-                    <div className="text-[9px] text-[var(--text-muted)]">LOGS</div>
+                    <div className="text-sm font-bold text-[#818CF8]">{animatedActive}</div>
+                    <div className="text-[9px] text-[var(--text-muted)]">ACTIVE</div>
                     <div className="mt-1 h-[2px] w-full bg-[#1E3A5F]/50" aria-hidden="true">
                       <div
                         className="h-full origin-left bg-[#818CF8] transition-transform duration-700 ease-out"
                         style={{
-                          transform: `scaleX(${inView ? 1 : 0})`,
+                          transform: `scaleX(${
+                            inView ? (COUNTS.activeUnits / Math.max(COUNTS.totalUnits, 1)).toFixed(2) : 0
+                          })`,
                         }}
                       />
                     </div>
@@ -193,21 +187,7 @@ export const HeroBento: React.FC = () => {
 
           {/* Primary Recruiter Actions */}
           <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-[var(--border-hud)] pt-4">
-            {isPlaceholderHref(PROFILE.resumeUrl) ? (
-              <button
-                type="button"
-                disabled
-                aria-disabled="true"
-                title="Resume PDF — Coming soon"
-                className="inline-flex min-h-[44px] cursor-not-allowed items-center gap-2 border border-[var(--border-hud)] bg-[var(--bg-card-elevated)]/70 px-4 py-2 font-mono text-xs font-medium text-[var(--text-muted)] opacity-75"
-              >
-                <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Resume PDF</span>
-                <span className="border border-[var(--border-hud)] px-1.5 py-0.5 text-[10px] tracking-wider">
-                  COMING SOON
-                </span>
-              </button>
-            ) : (
+            {!isPlaceholderHref(PROFILE.resumeUrl) && (
               <a
                 href={PROFILE.resumeUrl}
                 target="_blank"

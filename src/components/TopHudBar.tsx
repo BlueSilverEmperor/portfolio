@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Cpu, Flame, Globe, Orbit, Shield, Terminal } from 'lucide-react';
+import { ArrowLeft, Cpu, FileText, Flame, Globe, Orbit, Shield, Terminal } from 'lucide-react';
 import { FLAVOR_META, FlavorMode, PROFILE, TRACK_ORDER } from '../data/portfolioData';
+import { isPlaceholderHref } from '../utils/links';
 
 interface TopHudBarProps {
   mode: FlavorMode;
   onModeChange: (mode: FlavorMode) => void;
   onReturnGateway: () => void;
   onOpenCli: () => void;
+  visible?: boolean;
 }
 
 const MODE_ICON: Record<FlavorMode, React.ReactNode> = {
@@ -22,6 +24,7 @@ export const TopHudBar: React.FC<TopHudBarProps> = ({
   onModeChange,
   onReturnGateway,
   onOpenCli,
+  visible = true,
 }) => {
   const meta = FLAVOR_META[mode];
   const tabsRef = useRef<HTMLDivElement>(null);
@@ -45,7 +48,13 @@ export const TopHudBar: React.FC<TopHudBarProps> = ({
   }, [mode]);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-white/[0.08] bg-[var(--bg-canvas)]/85 backdrop-blur-md transition-colors duration-[250ms]">
+    <header
+      className={`fixed inset-x-0 top-0 z-40 border-b border-white/[0.14] bg-[#050811]/45 shadow-[0_8px_32px_rgba(4,7,13,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 ${
+        visible
+          ? 'translate-y-0 opacity-100 pointer-events-auto'
+          : '-translate-y-full opacity-0 pointer-events-none'
+      }`}
+    >
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">
         <div className="flex items-center gap-2">
           <button
@@ -69,6 +78,18 @@ export const TopHudBar: React.FC<TopHudBarProps> = ({
             <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
             <span>CLI</span>
           </button>
+
+          {!isPlaceholderHref(PROFILE.resumeUrl) && (
+            <a
+              href={PROFILE.resumeUrl}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--accent-primary)]/50 bg-[var(--accent-primary)]/15 px-3 py-1.5 font-mono text-xs font-semibold tracking-wider text-[var(--text-primary)] transition-colors duration-200 hover:border-[var(--accent-primary)] hover:bg-[var(--accent-primary)]/25 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+            >
+              <FileText className="h-3.5 w-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+              <span>RESUME</span>
+            </a>
+          )}
 
           <div className="hidden min-h-[44px] items-center gap-2 pl-1 text-left xl:flex">
             <span

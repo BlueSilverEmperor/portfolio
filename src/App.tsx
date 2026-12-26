@@ -1,16 +1,30 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { Terminal } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { FileText, Terminal } from 'lucide-react';
 import { AffiliationsAndLogs } from './components/AffiliationsAndLogs';
+import { AsuraSystemView } from './components/AsuraSystemView';
 import { CardContextMenu, CardContextMenuState } from './components/CardContextMenu';
 import { FooterComms } from './components/FooterComms';
 import { HeroBento } from './components/HeroBento';
+import { LongPressRing } from './components/LongPressRing';
 import { MissionControlOverlay } from './components/MissionControlOverlay';
 import { PortalGateway } from './components/PortalGateway';
 import { ProjectCard } from './components/ProjectCard';
 import { SplashCover } from './components/SplashCover';
 import { TerminalCli } from './components/TerminalCli';
 import { TopHudBar } from './components/TopHudBar';
+import { TrackSplashHero } from './components/TrackSplashHero';
 import { FLAVOR_META, FlavorMode, PROFILE, PROJECTS_BY_FLAVOR } from './data/portfolioData';
+import { isPlaceholderHref } from './utils/links';
+
+const LogoWatermark3D = lazy(() => import('./components/LogoWatermark3D'));
+
+const TRACK_ACCENTS: Record<FlavorMode, string> = {
+  kernel: '#818CF8',
+  cybersec: '#10B981',
+  asura: '#F43F5E',
+  fullstack: '#06B6D4',
+  spatial: '#2DD4BF',
+};
 
 export type PortalView = 'gateway' | FlavorMode;
 export type LandingSection = 'splash' | 'operator' | 'project-deck' | 'mission-logs';
@@ -53,6 +67,7 @@ function getInitialView(): PortalView {
 export function App() {
   const [view, setView] = useState<PortalView>(getInitialView);
   const [cliOpen, setCliOpen] = useState(false);
+  const [cliHintDismissed, setCliHintDismissed] = useState(false);
   const [cliPendingCmd, setCliPendingCmd] = useState<string | null>(null);
   const [contextMenu, setContextMenu] = useState<CardContextMenuState | null>(null);
   const [overviewOpen, setOverviewOpen] = useState(false);
@@ -60,11 +75,16 @@ export function App() {
   const bgPressTimerRef = useRef<number | null>(null);
   const bgPressStartRef = useRef<{ x: number; y: number } | null>(null);
   const [lockingMode, setLockingMode] = useState<FlavorMode | null>(null);
+  const [exitingStage2, setExitingStage2] = useState(false);
   const [activeSection, setActiveSection] = useState<LandingSection>('splash');
   const [isScrolled, setIsScrolled] = useState(false);
   const [unknownRouteNotice, setUnknownRouteNotice] = useState<string | null>(() =>
     isUnknownHash(window.location.hash)
   );
+
+  useEffect(() => {
+    if (cliOpen) setCliHintDismissed(true);
+  }, [cliOpen]);
 
   const navigateView = useCallback((nextView: PortalView) => {
     setLockingMode(null);
@@ -89,13 +109,32 @@ export function App() {
         navigateView(mode);
         return;
       }
+      document.documentElement.setAttribute('data-flavor', mode);
       setLockingMode(mode);
       window.setTimeout(() => {
         navigateView(mode);
-      }, 200);
+      }, 220);
     },
     [lockingMode, navigateView]
   );
+
+  const handleReturnToDeck = useCallback(() => {
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (reduced || exitingStage2) {
+      navigateView('gateway');
+      return;
+    }
+    setExitingStage2(true);
+    window.setTimeout(() => {
+      setExitingStage2(false);
+      navigateView('gateway');
+      window.requestAnimationFrame(() => {
+        document.getElementById('project-deck')?.scrollIntoView({ behavior: 'instant', block: 'center' });
+      });
+    }, 190);
+  }, [exitingStage2, navigateView]);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-flavor', view);
@@ -114,30 +153,34 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    if (view !== 'gateway') return;
-
     const onScroll = () => {
-      setIsScrolled(window.scrollY > 16);
+      const threshold = Math.max(window.innerHeight * 0.22, 160);
+      setIsScrolled(window.scrollY > threshold);
     };
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, [view]);
+
+  useEffect(() => {
+    if (view !== 'gateway') return;
 
     const sectionIds: LandingSection[] = ['splash', 'operator', 'project-deck', 'mission-logs'];
     const observer =
       typeof IntersectionObserver !== 'undefined'
         ? new IntersectionObserver(
-            (entries) => {
-              for (const entry of entries) {
-                if (entry.isIntersecting) {
-                  const id = entry.target.id as LandingSection;
-                  if (sectionIds.includes(id)) {
-                    setActiveSection(id);
-                  }
+          (entries) => {
+            for (const entry of entries) {
+              if (entry.isIntersecting) {
+                const id = entry.target.id as LandingSection;
+                if (sectionIds.includes(id)) {
+                  setActiveSection(id);
                 }
               }
-            },
-            { rootMargin: '-35% 0px -50% 0px', threshold: 0 }
-          )
+            }
+          },
+          { rootMargin: '-35% 0px -50% 0px', threshold: 0 }
+        )
         : null;
 
     if (observer) {
@@ -148,7 +191,6 @@ export function App() {
     }
 
     return () => {
-      window.removeEventListener('scroll', onScroll);
       observer?.disconnect();
     };
   }, [view]);
@@ -185,7 +227,7 @@ export function App() {
         if (cliOpen) {
           setCliOpen(false);
         } else if (view !== 'gateway') {
-          navigateView('gateway');
+          handleReturnToDeck();
         }
         return;
       }
@@ -255,175 +297,208 @@ export function App() {
         onPointerUp={clearBgPress}
         onPointerCancel={clearBgPress}
       >
+        <Suspense fallback={null}>
+          <LogoWatermark3D modelUrl="/assets/astrolabe_emblem.glb" accentColor="#38BDF8" />
+        </Suspense>
         {bgPressPos && (
-          <span
-            aria-hidden="true"
-            style={{ left: `${bgPressPos.x}px`, top: `${bgPressPos.y}px` }}
-            className="pointer-events-none fixed z-50 h-9 w-9 -translate-x-1/2 -translate-y-1/2 rounded-full border border-[#38BDF8]/80 bg-[#38BDF8]/10 shadow-[0_0_18px_rgba(56,189,248,0.45)]"
-          />
+          <LongPressRing x={bgPressPos.x} y={bgPressPos.y} durationMs={450} />
         )}
-        <div className={`stage-shell ${overviewOpen ? 'stage-minimised' : ''}`}>
-        <header
-          className={`sticky top-0 z-40 border-b transition-colors duration-200 ${
-            isScrolled
-              ? 'border-[#1E3A5F]/90 bg-[#04070D]/90 shadow-[0_8px_24px_rgba(4,7,13,0.45)] backdrop-blur-md'
-              : 'border-[#1E3A5F]/50 bg-[#04070D]/60 backdrop-blur-sm'
-          }`}
+        <div
+          className={`stage-shell relative z-10 ${overviewOpen ? 'stage-minimised' : ''} ${lockingMode ? 'stage-exiting' : ''
+            }`}
         >
-          <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6">
-            <a
-              href="#splash"
-              className="font-mono text-xs font-semibold tracking-widest text-[#F0F9FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-            >
-              SRIDHAR SAHU <span className="text-slate-500">//</span>{' '}
-              <span className="text-[#38BDF8]">{PROFILE.handle.toUpperCase()}</span>
-            </a>
-            <nav
-              aria-label="Landing Navigation"
-              className="flex items-center gap-3 font-mono text-[11px] tracking-wider text-slate-400 sm:gap-4"
-            >
-              {[
-                { id: 'operator', label: 'OPERATOR' },
-                { id: 'project-deck', label: 'PROJECT DECK' },
-                { id: 'mission-logs', label: 'MISSION LOGS' },
-              ].map((item) => {
-                const isActive = activeSection === item.id;
-                return (
+          <header
+            className={`fixed inset-x-0 top-0 z-40 border-b border-white/[0.14] bg-[#04070D]/45 shadow-[0_8px_32px_rgba(4,7,13,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 ${isScrolled
+                ? 'translate-y-0 opacity-100 pointer-events-auto'
+                : '-translate-y-full opacity-0 pointer-events-none'
+              }`}
+          >
+            <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6">
+              <a
+                href="#splash"
+                className="font-mono text-xs font-semibold tracking-widest text-[#F0F9FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+              >
+                SRIDHAR SAHU <span className="text-slate-500">//</span>{' '}
+                <span className="text-[#38BDF8]">{PROFILE.handle.toUpperCase()}</span>
+              </a>
+              <nav
+                aria-label="Landing Navigation"
+                className="flex items-center gap-3 font-mono text-[11px] tracking-wider text-slate-400 sm:gap-4"
+              >
+                {[
+                  { id: 'operator', label: 'OPERATOR' },
+                  { id: 'project-deck', label: 'PROJECT DECK' },
+                  { id: 'mission-logs', label: 'MISSION LOGS' },
+                ].map((item) => {
+                  const isActive = activeSection === item.id;
+                  return (
+                    <a
+                      key={item.id}
+                      href={`#${item.id}`}
+                      aria-current={isActive ? 'location' : undefined}
+                      className={`hidden border-b py-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] sm:inline ${isActive
+                          ? 'border-[#38BDF8] font-semibold text-[#38BDF8]'
+                          : 'border-transparent hover:text-[#38BDF8]'
+                        }`}
+                    >
+                      {item.label}
+                    </a>
+                  );
+                })}
+                {!isPlaceholderHref(PROFILE.resumeUrl) && (
                   <a
-                    key={item.id}
-                    href={`#${item.id}`}
-                    aria-current={isActive ? 'location' : undefined}
-                    className={`hidden border-b py-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] sm:inline ${
-                      isActive
-                        ? 'border-[#38BDF8] font-semibold text-[#38BDF8]'
-                        : 'border-transparent hover:text-[#38BDF8]'
-                    }`}
+                    href={PROFILE.resumeUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-[36px] items-center gap-1.5 border border-[#38BDF8]/50 bg-[#38BDF8]/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#F0F9FF] transition-colors hover:border-[#38BDF8] hover:bg-[#38BDF8]/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                   >
-                    {item.label}
+                    <FileText className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+                    <span>RESUME</span>
                   </a>
+                )}
+                <div className="relative">
+                  <button
+                    type="button"
+                    data-cli-trigger
+                    onClick={() => setCliOpen(true)}
+                    onMouseMove={(e) => {
+                      if (
+                        window.matchMedia('(pointer: coarse)').matches ||
+                        window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                      )
+                        return;
+                      const r = e.currentTarget.getBoundingClientRect();
+                      const dx = ((e.clientX - r.left) / r.width - 0.5) * 6;
+                      const dy = ((e.clientY - r.top) / r.height - 0.5) * 6;
+                      e.currentTarget.style.setProperty('--mag-x', `${dx.toFixed(1)}px`);
+                      e.currentTarget.style.setProperty('--mag-y', `${dy.toFixed(1)}px`);
+                    }}
+                    onMouseLeave={(e) => {
+                      e.currentTarget.style.removeProperty('--mag-x');
+                      e.currentTarget.style.removeProperty('--mag-y');
+                    }}
+                    className="magnetic-btn inline-flex min-h-[36px] items-center gap-1.5 border border-[#1E3A5F] bg-[#0B1120] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#38BDF8] hover:border-[#38BDF8] hover:text-white"
+                  >
+                    <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>[ &gt;_ CLI ]</span>
+                  </button>
+                  {!cliHintDismissed && (
+                    <div
+                      role="status"
+                      data-cli-hint="true"
+                      className="absolute right-0 top-full z-40 mt-2 flex items-center gap-2 whitespace-nowrap border border-[#1E3A5F] bg-[#0B1120]/95 px-2.5 py-1 font-mono text-[10px] text-[#94A3B8] shadow-[0_8px_20px_rgba(4,7,13,0.75)]"
+                    >
+                      <span>
+                        <span className="text-[#38BDF8]">&gt;_</span> Press{' '}
+                        <kbd className="border border-[#1E3A5F] px-1 text-[#F0F9FF]">/</kbd> for CLI
+                      </span>
+                      <button
+                        type="button"
+                        aria-label="Dismiss CLI hint"
+                        onClick={() => setCliHintDismissed(true)}
+                        className="px-1 text-[#8B9CB5] hover:text-[#F0F9FF]"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  )}
+                </div>
+                <span className="hidden items-center gap-2 md:flex">
+                  <span className="h-2 w-2 rounded-full bg-[#10B981]" aria-hidden="true" />
+                  <span>NMIT BENGALURU</span>
+                </span>
+              </nav>
+            </div>
+          </header>
+
+          <SplashCover />
+
+          <main className="mx-auto max-w-7xl overflow-x-hidden px-4 pb-12 sm:px-6">
+            {/* Section Progress Rail (Desktop >= 1024px) */}
+            <nav
+              aria-label="Section Progress"
+              className={`fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end gap-3 transition-opacity duration-300 lg:flex ${isScrolled ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+                }`}
+            >
+              {(
+                [
+                  { id: 'splash', label: 'SPLASH' },
+                  { id: 'operator', label: 'OPERATOR' },
+                  { id: 'project-deck', label: 'DECK' },
+                  { id: 'mission-logs', label: 'LOGS' },
+                ] as const
+              ).map((sec) => {
+                const active = activeSection === sec.id;
+                return (
+                  <button
+                    key={sec.id}
+                    type="button"
+                    aria-label={`Jump to ${sec.label}`}
+                    aria-current={active ? 'location' : undefined}
+                    onClick={() => {
+                      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                      document.getElementById(sec.id)?.scrollIntoView({
+                        behavior: reduced ? 'auto' : 'smooth',
+                      });
+                    }}
+                    className="group flex min-h-[28px] items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                  >
+                    <span
+                      className={`font-mono text-[10px] tracking-widest transition-opacity duration-200 ${active
+                          ? 'text-[#38BDF8] opacity-100'
+                          : 'text-[var(--text-muted)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
+                        }`}
+                    >
+                      {sec.label}
+                    </span>
+                    <span
+                      className={`block h-2.5 w-2.5 border transition-transform duration-200 ${active
+                          ? 'scale-125 border-[#38BDF8] bg-[#38BDF8] shadow-[0_0_10px_rgba(56,189,248,0.6)]'
+                          : 'border-[#1E3A5F] bg-[#0B1120] group-hover:border-[#38BDF8]'
+                        }`}
+                    />
+                  </button>
                 );
               })}
-              <button
-                type="button"
-                data-cli-trigger
-                onClick={() => setCliOpen(true)}
-                onMouseMove={(e) => {
-                  if (
-                    window.matchMedia('(pointer: coarse)').matches ||
-                    window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                  )
-                    return;
-                  const r = e.currentTarget.getBoundingClientRect();
-                  const dx = ((e.clientX - r.left) / r.width - 0.5) * 6;
-                  const dy = ((e.clientY - r.top) / r.height - 0.5) * 6;
-                  e.currentTarget.style.setProperty('--mag-x', `${dx.toFixed(1)}px`);
-                  e.currentTarget.style.setProperty('--mag-y', `${dy.toFixed(1)}px`);
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.removeProperty('--mag-x');
-                  e.currentTarget.style.removeProperty('--mag-y');
-                }}
-                className="magnetic-btn inline-flex min-h-[36px] items-center gap-1.5 border border-[#1E3A5F] bg-[#0B1120] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#38BDF8] hover:border-[#38BDF8] hover:text-white"
-              >
-                <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>[ &gt;_ CLI ]</span>
-              </button>
-              <span className="hidden items-center gap-2 md:flex">
-                <span className="h-2 w-2 rounded-full bg-[#10B981]" aria-hidden="true" />
-                <span>NMIT BENGALURU</span>
-              </span>
             </nav>
-          </div>
-        </header>
 
-        <main className="mx-auto max-w-7xl px-4 pb-12 sm:px-6">
-          {/* Section Progress Rail (Desktop >= 1024px) */}
-          <nav
-            aria-label="Section Progress"
-            className="fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end gap-3 lg:flex"
-          >
-            {(
-              [
-                { id: 'splash', label: 'SPLASH' },
-                { id: 'operator', label: 'OPERATOR' },
-                { id: 'project-deck', label: 'DECK' },
-                { id: 'mission-logs', label: 'LOGS' },
-              ] as const
-            ).map((sec) => {
-              const active = activeSection === sec.id;
-              return (
-                <button
-                  key={sec.id}
-                  type="button"
-                  aria-label={`Jump to ${sec.label}`}
-                  aria-current={active ? 'location' : undefined}
-                  onClick={() => {
-                    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-                    document.getElementById(sec.id)?.scrollIntoView({
-                      behavior: reduced ? 'auto' : 'smooth',
-                    });
-                  }}
-                  className="group flex min-h-[28px] items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-                >
-                  <span
-                    className={`font-mono text-[10px] tracking-widest transition-opacity duration-200 ${
-                      active
-                        ? 'text-[#38BDF8] opacity-100'
-                        : 'text-[var(--text-muted)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
-                    }`}
-                  >
-                    {sec.label}
-                  </span>
-                  <span
-                    className={`block h-2.5 w-2.5 border transition-transform duration-200 ${
-                      active
-                        ? 'scale-125 border-[#38BDF8] bg-[#38BDF8] shadow-[0_0_10px_rgba(56,189,248,0.6)]'
-                        : 'border-[#1E3A5F] bg-[#0B1120] group-hover:border-[#38BDF8]'
-                    }`}
-                  />
-                </button>
-              );
-            })}
-          </nav>
-
-          {unknownRouteNotice && (
-            <div
-              role="status"
-              className="mt-4 flex items-center justify-between gap-3 border border-[#F43F5E]/60 bg-[#0B1120] px-4 py-2.5 font-mono text-xs text-[#F0F9FF]"
-            >
-              <span>
-                ROUTE <strong className="text-[#F43F5E]">#{unknownRouteNotice}</strong> NOT FOUND —
-                RETURNED TO COMMAND DECK
-              </span>
-              <button
-                type="button"
-                onClick={() => setUnknownRouteNotice(null)}
-                className="min-h-[32px] border border-[#1E3A5F] px-2 py-0.5 text-[11px] text-[#38BDF8] hover:border-[#38BDF8]"
+            {unknownRouteNotice && (
+              <div
+                role="status"
+                className="mt-4 flex items-center justify-between gap-3 border border-[#F43F5E]/60 bg-[#0B1120] px-4 py-2.5 font-mono text-xs text-[#F0F9FF]"
               >
-                DISMISS
-              </button>
-            </div>
+                <span>
+                  ROUTE <strong className="text-[#F43F5E]">#{unknownRouteNotice}</strong> NOT FOUND —
+                  RETURNED TO COMMAND DECK
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setUnknownRouteNotice(null)}
+                  className="min-h-[32px] border border-[#1E3A5F] px-2 py-0.5 text-[11px] text-[#38BDF8] hover:border-[#38BDF8]"
+                >
+                  DISMISS
+                </button>
+              </div>
+            )}
+            <HeroBento />
+            <PortalGateway
+              onSelectProtocol={handleSelectWithLockOn}
+              lockingMode={lockingMode}
+              onOpenContextMenu={(target, x, y, opener) =>
+                setContextMenu({ target, x, y, opener })
+              }
+            />
+            <AffiliationsAndLogs />
+          </main>
+
+          {lockingMode && (
+            <div
+              className="lock-scanline-wipe pointer-events-none fixed inset-x-0 top-0 z-50 h-24 bg-gradient-to-b from-transparent via-[#38BDF8]/40 to-transparent"
+              aria-hidden="true"
+            />
           )}
-          <SplashCover />
-          <HeroBento />
-          <PortalGateway
-            onSelectProtocol={handleSelectWithLockOn}
-            lockingMode={lockingMode}
-            onOpenContextMenu={(target, x, y, opener) =>
-              setContextMenu({ target, x, y, opener })
-            }
-          />
-          <AffiliationsAndLogs />
-        </main>
 
-        {lockingMode && (
-          <div
-            className="lock-scanline-wipe pointer-events-none fixed inset-x-0 top-0 z-50 h-24 bg-gradient-to-b from-transparent via-[#38BDF8]/40 to-transparent"
-            aria-hidden="true"
-          />
-        )}
-
-        <FooterComms mode="cybersec" />
+          <FooterComms mode="cybersec" />
         </div>
 
         <MissionControlOverlay
@@ -469,54 +544,48 @@ export function App() {
   const projects = PROJECTS_BY_FLAVOR[mode];
 
   return (
-    <div key={mode} className="hud-backdrop animate-portal-boot min-h-screen text-[var(--text-primary)]">
+    <div
+      key={mode}
+      className={`hud-backdrop animate-portal-boot min-h-screen text-[var(--text-primary)] ${exitingStage2 ? 'stage-stage2-exiting' : ''
+        }`}
+    >
+      <Suspense fallback={null}>
+        <LogoWatermark3D
+          modelUrl={`/assets/emblem_${mode}.glb`}
+          accentColor={TRACK_ACCENTS[mode]}
+        />
+      </Suspense>
       <TopHudBar
         mode={mode}
+        visible={isScrolled}
         onModeChange={(nextMode) => navigateView(nextMode)}
-        onReturnGateway={() => navigateView('gateway')}
+        onReturnGateway={handleReturnToDeck}
         onOpenCli={() => setCliOpen(true)}
       />
 
-      <main className="mx-auto max-w-6xl px-4 pb-12 pt-8 sm:px-6 sm:pt-10">
-        {/* Compact Track Header */}
-        <section
-          aria-labelledby="units-heading"
-          className="hud-card hud-reticle hud-surface-chamfer animate-hud-enter mb-6 p-5 sm:p-6"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="font-mono text-xs font-semibold tracking-widest text-[var(--accent-primary)]">
-              {meta.code}
-            </span>
-            <span className="border border-[var(--accent-secondary)]/40 bg-[var(--accent-secondary-soft)] px-2.5 py-0.5 font-mono text-[11px] font-semibold tabular-nums tracking-wider text-[var(--accent-secondary)]">
-              {meta.unitBadgeLabel}
-            </span>
-          </div>
-          <h1
-            id="units-heading"
-            className="hud-type-h1 mt-2 font-display font-bold text-[var(--text-primary)]"
-          >
-            {meta.sectionTitle}
-          </h1>
-          <p className="hud-type-body mt-1.5 max-w-[65ch] text-[var(--text-secondary)]">
-            {meta.tagline}
-          </p>
-        </section>
+      {/* Full-Bleed Track Landing Hero with Blender 3D Emblem */}
+      <TrackSplashHero mode={mode} meta={meta} />
 
-        {/* Pure 2x2 Project Grid */}
-        <section aria-label="Track Project Units">
-          <div className="animate-mode-switch grid grid-cols-1 gap-4 md:grid-cols-2">
-            {projects.map((project, index) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-                mode={mode}
-                index={index}
-                onOpenContextMenu={(target, x, y, opener) =>
-                  setContextMenu({ target, x, y, opener })
-                }
-              />
-            ))}
-          </div>
+      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-12 pt-6 sm:px-6 sm:pt-8">
+        {/* Track Units or Asura System View */}
+        <section id="track-units" aria-label="Track Project Units" className="scroll-mt-20">
+          {mode === 'asura' ? (
+            <AsuraSystemView />
+          ) : (
+            <div className="animate-mode-switch grid grid-cols-1 gap-4 md:grid-cols-2">
+              {projects.map((project, index) => (
+                <ProjectCard
+                  key={project.id}
+                  project={project}
+                  mode={mode}
+                  index={index}
+                  onOpenContextMenu={(target, x, y, opener) =>
+                    setContextMenu({ target, x, y, opener })
+                  }
+                />
+              ))}
+            </div>
+          )}
         </section>
       </main>
 

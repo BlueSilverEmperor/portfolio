@@ -61,20 +61,11 @@ export const FooterComms: React.FC<FooterCommsProps> = ({ mode }) => {
             <Mail className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Email</span>
           </a>
-          {isPlaceholderHref(PROFILE.resumeUrl) ? (
-            <button
-              type="button"
-              disabled
-              aria-disabled="true"
-              title="Resume PDF — Coming soon"
-              className="inline-flex min-h-[44px] cursor-not-allowed items-center gap-1.5 border border-[var(--border-hud)] bg-[var(--bg-card-elevated)]/70 px-3 py-2 font-mono text-xs text-[var(--text-muted)] opacity-75"
-            >
-              <FileText className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Resume (Soon)</span>
-            </button>
-          ) : (
+          {!isPlaceholderHref(PROFILE.resumeUrl) && (
             <a
               href={PROFILE.resumeUrl}
+              target="_blank"
+              rel="noreferrer"
               className="inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--accent-secondary)]/40 bg-[var(--accent-secondary-soft)] px-3 py-2 font-mono text-xs text-[var(--accent-secondary)] transition-colors duration-200 hover:border-[var(--accent-secondary)] active:scale-[0.98]"
             >
               <FileText className="h-3.5 w-3.5" aria-hidden="true" />

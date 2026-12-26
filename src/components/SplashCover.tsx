@@ -1,11 +1,11 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowDown } from 'lucide-react';
-import { PROFILE, PROJECTS_BY_FLAVOR, TRACK_ORDER } from '../data/portfolioData';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import { FileText } from 'lucide-react';
+import { getPortfolioCounts, PROFILE } from '../data/portfolioData';
+import { isPlaceholderHref } from '../utils/links';
 
-const ACTIVE_UNIT_COUNT = Object.values(PROJECTS_BY_FLAVOR)
-  .flat()
-  .filter((p) => p.status !== 'STAGING').length;
-const TRACK_COUNT = TRACK_ORDER.length;
+const Astrolabe3D = lazy(() => import('./Astrolabe3D'));
+
+const COUNTS = getPortfolioCounts();
 
 export const SplashCover: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
@@ -112,6 +112,10 @@ export const SplashCover: React.FC = () => {
     document.getElementById('operator')?.scrollIntoView({ behavior: 'smooth' });
   };
 
+  const [firstName, ...restName] = PROFILE.name.toUpperCase().split(' ');
+  const lastName = restName.join(' ');
+  const ticksOuter = Array.from({ length: 36 }, (_, i) => i * 10);
+
   return (
     <section
       ref={sectionRef}
@@ -119,181 +123,193 @@ export const SplashCover: React.FC = () => {
       aria-label="Minimalist Mecha-HUD Splash"
       className="relative flex min-h-[125vh] flex-col border-b border-[#1E3A5F]/70"
     >
-      <div className="sticky top-[53px] flex h-[calc(100vh-53px)] flex-col items-center justify-center overflow-hidden py-12">
-        {/* Scroll-driven radial spotlight */}
+      <div
+        className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden py-10"
+        style={{
+          backgroundImage:
+            'linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px)',
+          backgroundSize: '48px 48px',
+        }}
+      >
+        {/* Scroll-driven radial spotlight behind astrolabe */}
         <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
           <div
-            className="absolute left-1/2 top-1/2 h-[420px] w-[420px] rounded-full bg-[#38BDF8]/[0.07] blur-3xl"
+            className="absolute right-[8%] top-1/2 h-[460px] w-[460px] rounded-full bg-[#38BDF8]/[0.08] blur-3xl"
             style={{
-              transform: `translate(-50%, -50%) scale(${glowScale.toFixed(3)})`,
+              transform: `translate(0, -50%) scale(${glowScale.toFixed(3)})`,
             }}
           />
         </div>
 
-        {/* Visor Corner Reticles */}
-        <div className="splash-reticle-in pointer-events-none absolute inset-6 sm:inset-10" aria-hidden="true">
+        {/* Visor Corner Brackets (2px cyan frame) */}
+        <div className="splash-reticle-in pointer-events-none absolute inset-4 sm:inset-8" aria-hidden="true">
           <span
-            className="absolute left-0 top-0 h-5 w-5 border-l border-t border-[#38BDF8]/35"
+            className="absolute left-0 top-0 h-6 w-6 border-l-2 border-t-2 border-[#38BDF8]/80"
             style={{ transform: `translate(${-reticleOffset}px, ${-reticleOffset}px)` }}
-          >
-            <span className="absolute left-2 top-1.5 hidden font-mono text-[9px] tracking-widest text-[#38BDF8]/60 sm:inline">
-              SYS.READY
-            </span>
-          </span>
+          />
           <span
-            className="absolute right-0 top-0 h-5 w-5 border-r border-t border-[#38BDF8]/35"
+            className="absolute right-0 top-0 h-6 w-6 border-r-2 border-t-2 border-[#38BDF8]/80"
             style={{ transform: `translate(${reticleOffset}px, ${-reticleOffset}px)` }}
-          >
-            <span className="absolute right-2 top-1.5 hidden font-mono text-[9px] tracking-widest text-[#38BDF8]/60 sm:inline">
-              HUD.v2
-            </span>
-          </span>
+          />
           <span
-            className="absolute bottom-0 left-0 h-5 w-5 border-b border-l border-[#818CF8]/35"
+            className="absolute bottom-0 left-0 h-6 w-6 border-b-2 border-l-2 border-[#38BDF8]/80"
             style={{ transform: `translate(${-reticleOffset}px, ${reticleOffset}px)` }}
           />
           <span
-            className="absolute bottom-0 right-0 h-5 w-5 border-b border-r border-[#818CF8]/35"
+            className="absolute bottom-0 right-0 h-6 w-6 border-b-2 border-r-2 border-[#38BDF8]/80"
             style={{ transform: `translate(${reticleOffset}px, ${reticleOffset}px)` }}
           />
         </div>
 
-        <div className="relative z-10 flex flex-col items-center text-center">
-          {/* Scroll-Craft Astrolabe Iris Emblem */}
-          <div
-            className={`splash-emblem-in mb-7 h-32 w-32 sm:h-36 sm:w-36 ${wcClass}`}
-            style={{
-              opacity: emblemOpacity,
-              transform: `scale(${emblemExitScale.toFixed(3)})`,
-            }}
-            aria-hidden="true"
-          >
-            <svg viewBox="0 0 160 160" className="h-full w-full overflow-visible" fill="none">
-              <g
+        {/* Asymmetric 2-Column Hero Layout */}
+        <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-6 px-6 md:grid-cols-[1.05fr_0.95fr] md:gap-10 lg:px-10">
+          {/* Left Column: Handle + Stacked Name + Command Deck Badge + Enter CTA */}
+          <div className="flex flex-col items-start text-left">
+            <div
+              className={`splash-handle-in relative inline-flex items-center pr-4 pt-1 font-mono text-xs font-semibold tracking-[0.22em] text-[#38BDF8] sm:text-sm ${wcClass}`}
+              style={{
+                transform: `translateY(${handleY.toFixed(1)}px)`,
+                opacity: contentOpacity,
+              }}
+            >
+              <span>// {PROFILE.handle.toUpperCase()}</span>
+              <span
+                className="pointer-events-none absolute right-0 top-0 h-2 w-2 border-r border-t border-[#38BDF8]/80"
+                aria-hidden="true"
+              />
+            </div>
+
+            <h1
+              className={`splash-title-in mt-3 font-display text-[clamp(2.75rem,6.5vw,5.25rem)] font-bold uppercase leading-[0.94] tracking-[0.04em] text-[#F0F9FF] ${wcClass}`}
+              style={{
+                transform: `translateY(${titleY.toFixed(1)}px)`,
+                opacity: contentOpacity,
+              }}
+            >
+              <span className="block">{firstName}</span>
+              {lastName && <span className="block">{lastName}</span>}
+            </h1>
+
+            {/* Chamfered Command Deck Pill CTA with dot-capped side hairlines */}
+            <div
+              className="splash-cta-in mt-6 flex items-center gap-2.5"
+              style={{
+                transform: `translateY(${ctaY.toFixed(1)}px)`,
+                opacity: contentOpacity,
+              }}
+            >
+              <span className="hidden items-center sm:inline-flex" aria-hidden="true">
+                <span className="h-1 w-1 rounded-full bg-[#38BDF8]/60" />
+                <span className="h-px w-8 bg-[#38BDF8]/35" />
+              </span>
+              <a
+                href="#operator"
+                onClick={handleEnterClick}
+                onMouseMove={(e) => {
+                  if (
+                    window.matchMedia('(pointer: coarse)').matches ||
+                    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                  )
+                    return;
+                  const r = e.currentTarget.getBoundingClientRect();
+                  const dx = ((e.clientX - r.left) / r.width - 0.5) * 8;
+                  const dy = ((e.clientY - r.top) / r.height - 0.5) * 8;
+                  e.currentTarget.style.setProperty('--mag-x', `${dx.toFixed(1)}px`);
+                  e.currentTarget.style.setProperty('--mag-y', `${dy.toFixed(1)}px`);
+                }}
+                onMouseLeave={(e) => {
+                  e.currentTarget.style.removeProperty('--mag-x');
+                  e.currentTarget.style.removeProperty('--mag-y');
+                }}
+                className="hud-surface-chamfer magnetic-btn inline-flex min-h-[42px] items-center border border-[#38BDF8]/60 bg-[#0B1120]/90 px-5 py-2 font-mono text-xs font-semibold tabular-nums tracking-[0.18em] text-[#E0F2FE] shadow-[0_0_22px_rgba(56,189,248,0.18)] transition-colors hover:border-[#38BDF8] hover:bg-[#38BDF8]/20 hover:text-white active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] sm:text-[13px]"
                 style={{
-                  transformOrigin: '80px 80px',
-                  transform: `scale(${outerScale.toFixed(3)}) rotate(${outerRotate.toFixed(1)}deg)`,
+                  transform: 'translate(var(--mag-x, 0px), var(--mag-y, 0px))',
                 }}
               >
-                <circle
-                  cx="80"
-                  cy="80"
-                  r="68"
-                  stroke="#38BDF8"
-                  strokeOpacity="0.4"
-                  strokeWidth="1.2"
-                  strokeDasharray="22 8 6 8"
-                />
-              </g>
-              <g
-                style={{
-                  transformOrigin: '80px 80px',
-                  transform: `rotate(${innerRotate.toFixed(1)}deg)`,
-                }}
-              >
-                <circle
-                  cx="80"
-                  cy="80"
-                  r="52"
-                  stroke="#818CF8"
-                  strokeOpacity="0.5"
-                  strokeWidth="1.2"
-                  strokeDasharray="10 6"
-                />
-              </g>
-              <g
-                style={{
-                  transformOrigin: '80px 80px',
-                  transform: `scale(${coreScale.toFixed(3)})`,
-                }}
-              >
-                <polygon
-                  points="80,34 126,80 80,126 34,80"
-                  fill="#071022"
-                  fillOpacity="0.88"
-                  stroke="#38BDF8"
-                  strokeWidth="1.5"
-                />
-                <polygon
-                  points="80,52 108,80 80,108 52,80"
-                  fill="#38BDF8"
-                  fillOpacity="0.18"
-                  stroke="#F0F9FF"
-                  strokeWidth="1.2"
-                />
-                <circle cx="80" cy="80" r="5" fill="#F0F9FF" className="animate-pulse" />
-              </g>
-            </svg>
+                COMMAND DECK <span className="mx-2 text-[#38BDF8]">//</span> {COUNTS.totalUnits} UNITS
+              </a>
+              {!isPlaceholderHref(PROFILE.resumeUrl) && (
+                <a
+                  href={PROFILE.resumeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="hud-surface-chamfer inline-flex min-h-[42px] items-center gap-2 border border-[#38BDF8]/50 bg-[#0B1120]/90 px-4 py-2 font-mono text-xs font-semibold tracking-[0.14em] text-[#38BDF8] transition-colors hover:border-[#38BDF8] hover:bg-[#38BDF8]/20 hover:text-white active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] sm:text-[13px]"
+                >
+                  <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>RESUME</span>
+                </a>
+              )}
+              <span className="hidden items-center sm:inline-flex" aria-hidden="true">
+                <span className="h-px w-10 bg-[#38BDF8]/35" />
+                <span className="h-1 w-1 rounded-full bg-[#38BDF8]/60" />
+              </span>
+            </div>
           </div>
 
-          {/* Layered Parallax Typography & CTA */}
-          <p
-            className={`splash-handle-in font-mono text-xs font-semibold tracking-[0.26em] text-[#38BDF8] ${wcClass}`}
-            style={{
-              transform: `translateY(${handleY.toFixed(1)}px)`,
-              opacity: contentOpacity,
-            }}
-          >
-            // {PROFILE.handle.toUpperCase()}
-          </p>
+          {/* Right Column: Blender 3D Astrolabe Emblem + Orbital Guide Frame */}
+          <div className="flex items-center justify-center md:justify-end">
+            <div
+              className={`splash-emblem-in relative h-64 w-64 sm:h-80 sm:w-80 lg:h-[400px] lg:w-[400px] ${wcClass}`}
+              style={{
+                opacity: emblemOpacity,
+                transform: `scale(${emblemExitScale.toFixed(3)})`,
+              }}
+              aria-hidden="true"
+            >
+              {/* Thin HUD orbital rings & crosshairs behind the 3D Blender emblem */}
+              <svg
+                viewBox="0 0 420 420"
+                className="pointer-events-none absolute inset-0 h-full w-full overflow-visible"
+                fill="none"
+              >
+                <line x1="25" y1="25" x2="395" y2="395" stroke="#38BDF8" strokeOpacity="0.14" strokeWidth="1" />
+                <line x1="395" y1="25" x2="25" y2="395" stroke="#38BDF8" strokeOpacity="0.14" strokeWidth="1" />
+                <line x1="6" y1="210" x2="414" y2="210" stroke="#38BDF8" strokeOpacity="0.2" strokeWidth="1" />
+                <line x1="210" y1="6" x2="210" y2="414" stroke="#38BDF8" strokeOpacity="0.2" strokeWidth="1" />
+                <g
+                  style={{
+                    transformOrigin: '210px 210px',
+                    transform: `scale(${outerScale.toFixed(3)}) rotate(${outerRotate.toFixed(1)}deg)`,
+                  }}
+                >
+                  <circle cx="210" cy="210" r="202" stroke="#38BDF8" strokeOpacity="0.22" strokeWidth="1" />
+                  <circle
+                    cx="210"
+                    cy="210"
+                    r="186"
+                    stroke="#38BDF8"
+                    strokeOpacity="0.4"
+                    strokeWidth="1.2"
+                    strokeDasharray="64 18 18 18"
+                  />
+                  {ticksOuter.map((deg) => (
+                    <line
+                      key={deg}
+                      x1="210"
+                      y1="22"
+                      x2="210"
+                      y2="30"
+                      stroke="#38BDF8"
+                      strokeOpacity="0.45"
+                      strokeWidth="1"
+                      transform={`rotate(${deg} 210 210)`}
+                    />
+                  ))}
+                </g>
+              </svg>
 
-          <h1
-            className={`splash-title-in hud-type-display mt-2 font-display font-bold text-[var(--text-primary)] ${wcClass}`}
-            style={{
-              transform: `translateY(${titleY.toFixed(1)}px)`,
-              opacity: contentOpacity,
-            }}
-          >
-            {PROFILE.name.toUpperCase()}
-          </h1>
-
-          {/* Computed Telemetry Pills */}
-          <div
-            className="splash-cta-in mt-5 flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] tabular-nums"
-            style={{
-              transform: `translateY(${ctaY.toFixed(1)}px)`,
-              opacity: contentOpacity,
-            }}
-          >
-            <span className="border border-white/[0.1] bg-[#0B1120]/80 px-2.5 py-1 text-[#94A3B8]">
-              PROTOCOLS: <strong className="text-[#38BDF8]">0{TRACK_COUNT}</strong>
-            </span>
-            <span className="border border-white/[0.1] bg-[#0B1120]/80 px-2.5 py-1 text-[#94A3B8]">
-              ACTIVE UNITS: <strong className="text-[#10B981]">{ACTIVE_UNIT_COUNT}</strong>
-            </span>
-            <span className="border border-white/[0.1] bg-[#0B1120]/80 px-2.5 py-1 text-[#94A3B8]">
-              NMIT <span className="text-[#F0F9FF]">// 2029</span>
-            </span>
+              {/* Blender 3D Model Renderer */}
+              <div className="relative z-10 h-full w-full">
+                <Suspense fallback={null}>
+                  <Astrolabe3D
+                    outerRotateDeg={outerRotate}
+                    innerRotateDeg={innerRotate}
+                    coreScale={coreScale}
+                  />
+                </Suspense>
+              </div>
+            </div>
           </div>
-
-          <a
-            href="#operator"
-            onClick={handleEnterClick}
-            onMouseMove={(e) => {
-              if (
-                window.matchMedia('(pointer: coarse)').matches ||
-                window.matchMedia('(prefers-reduced-motion: reduce)').matches
-              )
-                return;
-              const r = e.currentTarget.getBoundingClientRect();
-              const dx = ((e.clientX - r.left) / r.width - 0.5) * 8;
-              const dy = ((e.clientY - r.top) / r.height - 0.5) * 8;
-              e.currentTarget.style.setProperty('--mag-x', `${dx.toFixed(1)}px`);
-              e.currentTarget.style.setProperty('--mag-y', `${dy.toFixed(1)}px`);
-            }}
-            onMouseLeave={(e) => {
-              e.currentTarget.style.removeProperty('--mag-x');
-              e.currentTarget.style.removeProperty('--mag-y');
-            }}
-            className="splash-cta-in magnetic-btn mt-6 inline-flex min-h-[48px] items-center gap-2.5 border border-[#38BDF8]/70 bg-[#38BDF8]/15 px-7 py-3 font-mono text-xs font-semibold tracking-[0.2em] text-[#F0F9FF] shadow-[0_0_26px_rgba(56,189,248,0.22)] hover:border-[#38BDF8] hover:bg-[#38BDF8]/25 active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-            style={{
-              transform: `translateY(${ctaY.toFixed(1)}px) translate(var(--mag-x, 0px), var(--mag-y, 0px))`,
-              opacity: contentOpacity,
-            }}
-          >
-            <span>[ ENTER ]</span>
-            <ArrowDown className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
-          </a>
         </div>
 
         {/* Scroll Craft Progress Hairline */}
