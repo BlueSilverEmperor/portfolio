@@ -3,24 +3,26 @@
 ## 1. Overview
 A production-ready **Operator-First 5-Card Hard-Surface Command Deck Portfolio** built with **Vite 5 + React 18 + TypeScript + Tailwind CSS 3**, styled in a **Luminous Cyber-Celestial / Anime-Tactical HUD** aesthetic.
 
-- **Stage 01 (`/` — Splash Cover + Operator Dossier + 5-Card Semicircular Project Deck + Mission Logs):**
-  - **Top Splash (`#splash`):** Minimalist Mecha-HUD Splash featuring staggered intro reveals (`.splash-handle-in`, `.splash-title-in`, `.splash-cta-in`, `.splash-emblem-in`, `.splash-reticle-in`) and **Scroll Craft** (damped `requestAnimationFrame` spring-lerp interpolation paused off-screen via `IntersectionObserver`, counter-rotating iris astrolabe rings, expanding visor corner reticles, layered parallax for `// BLUESILVEREMPEROR` + `SRIDHAR SAHU`, `[ ENTER ] ↓` smooth-scroll button + keyboard **`Enter`** shortcut, and a `scaleX()` gradient scroll-progress hairline).
+- **Stage 01 (`/` — Full-Viewport Splash Cover + Operator Dossier + 5-Card Semicircular Project Deck + Mission Logs):**
+  - **Top Splash (`#splash`):** Full-viewport (`min-h-[125vh]` with sticky `h-screen`) asymmetric 2-column Mecha-HUD Splash featuring left-aligned `// BLUESILVEREMPEROR`, stacked `SRIDHAR / SAHU`, chamfered `COMMAND DECK // 24 UNITS` scroll CTA (`Enter` key also scrolls), and the right-aligned **Blender 5.2 3D Astrolabe** (`Astrolabe3D.tsx` rendering `astrolabe_emblem.glb` inside an orbital crosshair SVG frame) with staggered intro reveals and **Scroll Craft** (`IntersectionObserver`-gated damped `rAF` counter-rotation, expanding visor brackets, parallax, and `scaleX()` progress hairline).
+  - **Scroll-Revealed Frosted-Glass Top Bar & Section Rail:** Hidden on initial full-bleed splash load (`scrollY <= 40`); scrolling reveals the fixed **frosted-glass top header** (`bg-[#04070D]/45 backdrop-blur-xl backdrop-saturate-150 border-white/[0.14]`) and right-edge 4-section progress rail (`SPLASH`, `OPERATOR`, `DECK`, `LOGS`).
   - **4-Side Mission Control Overview (`MissionControlOverlay`):** Long-pressing (`450ms`) on empty Stage 01 background smoothly minimises the landing page (`scale(0.42)` with `--ease-macos`) in the center and slides in 4 HUD Space panels from Top, Left, Right, and Bottom (`Escape` or click center to restore).
   - **Operator Dossier (`#operator`):** Displays Sridhar Sahu's NMIT education (`2029`), one-click copy comms (`8088053103`, `sridharsahu.nov07@gmail.com`) with `.copy-pop` feedback, GitHub/LinkedIn/Resume links, and NMIT community leadership badges (GDG NMIT, OSCode NMIT, DataWiz Club).
-  - **5-Card Semicircular Project Deck (`#project-deck`):** Fans out from center on scroll (`useInView`) above a `1px` steel-blue orbital SVG (`viewBox="0 0 1100 350"`, `stroke-dashoffset` draw-in): `-11deg`, `-5.5deg`, `0deg`, `+5.5deg`, `+11deg` on desktop (`-7deg`/`-3.5deg`/`0deg` on tablet; 2-column grid with centered `Asura Systems` `col-span-2` on mobile `< 768px`), with `±4deg` pointer tilt on `pointer: fine` devices and diagonal light-sweep sheen.
+  - **5-Card Semicircular Project Deck (`#project-deck`):** Clean chamfered cards with 4 colored corner brackets, centered **Blender 5.2 3D track emblems** (`DeckEmblem3D.tsx` rendering `emblem_<track>.glb`), and centered bottom track titles. Fans out from center on scroll (`useInView`) above a `1px` steel-blue orbital SVG (`viewBox="0 0 1100 350"`): `-11deg`, `-5.5deg`, `0deg`, `+5.5deg`, `+11deg` on desktop (`-7deg`/`-3.5deg`/`0deg` on tablet; uniform 2-column grid on mobile `< 768px`, equal visual weight across all 5 cards), with `±4deg` pointer tilt on `pointer: fine` devices and diagonal light-sweep sheen.
   - **Verified Milestones & Mission Logs (`#mission-logs`):** Renders all 5 verified achievements beneath the deck with staggered `.reveal` fade + `12px` rise.
-- **Stage 02 (`#kernel`, `#cybersec`, `#asura`, `#fullstack`, `#spatial` — Project-Only Track Workspaces):**
-  - Selecting any card triggers a dock-to-center lock-on sequence (`190ms` `.is-locked-on` / `.is-locked-out` + `220ms` `.lock-scanline-wipe`) and boots (`280ms`) into a pure project dossier rendering **only** `TopHudBar`, a compact Track Header, the single-project `ProjectCard` units for that track in a 2-column Bento Grid (`70ms` stagger), and `FooterComms`.
-  - Long-pressing (`500ms`, mouse or touch) on any `ProjectCard` panel launches its live deployed Vercel URL (or repo fallback); right-click / `Shift+F10` opens `CardContextMenu` with computed stats and actions.
+- **Stage 02 (`#kernel`, `#cybersec`, `#asura`, `#fullstack`, `#spatial` — Track Landing Heroes + Project Dossiers):**
+  - Selecting any card triggers a `220ms` dock-to-center lock-on sequence (`.is-locked-on` / `.is-locked-out`, `.stage-exiting`, `.lock-scanline-wipe`) and boots (`280ms` `.animate-portal-boot`) into a full-viewport (`min-h-[125vh]` sticky `h-screen`) **Track Landing Hero (`TrackSplashHero.tsx`)** with Scroll Craft (`rAF` parallax, orbital rotation, 3D emblem Z-rotation, progress hairline) above `#track-units` (`useInView`-revealed `ProjectCard` Bento Grid or `AsuraSystemView`) and `FooterComms`. Scrolling past the hero reveals the fixed **frosted-glass `TopHudBar`** (`bg-[#050811]/45 backdrop-blur-xl backdrop-saturate-150 border-white/[0.14]`), while `LogoWatermark3D.tsx` renders the track's Blender `.glb` emblem as a subtle background watermark with scroll-revolving outer/inner/core 3D layers. Returning via `[ ← OPERATOR & DECK ]` or `Escape` plays a `190ms` `.stage-stage2-exiting` transition back to `#project-deck`.
+  - **Asura Track (`#asura`):** Renders `AsuraSystemView` (`ASURA-01..04` inline-SVG 4-node topology with status-driven glow/pulse/dashed states, `transform`-only data-flow packets, hover/focus/arrow-key/`Escape` inspection panel, 2x2 subsystem cards, and the `ASURA-03` Citadel relationship block).
+  - Long-pressing (`500ms`, mouse or touch) on any `ProjectCard` panel shows `LongPressRing` and launches its live deployed Vercel URL (or repo fallback); right-click / `Shift+F10` opens `CardContextMenu` with computed stats and actions.
 - **Global Tactical CLI (`TerminalCli`):**
-  - Accessible anywhere via **`[ >_ CLI ]`** in the header or **`` ` ``** / **`Ctrl+K`** (`Escape` to close). Features `220ms` open / `160ms` close transitions, `18ms`/line skippable typewriter output, and a `1s` blinking caret; supports `help`, `whoami`, `ls`/`tracks`, `open <track|home>`, `projects [track]`, `logs`, `contact`, `clear`, `exit`, `Tab` autocomplete, and `ArrowUp`/`ArrowDown` history.
+  - Accessible anywhere via **`[ >_ CLI ]`** in the header (with a one-time in-memory dismissible `>_ Press / for CLI` tooltip) or **`` ` ``** / **`Ctrl+K`** / **`/`** (`Escape` to close). Features `220ms` open / `160ms` close transitions, `18ms`/line skippable typewriter output, and a `1s` blinking caret; supports `help`, `whoami`, `ls`/`tracks`, `open <track|home>`, `projects [track]`, `logs`, `contact`, `clear`, `exit`, `Tab` autocomplete, and `ArrowUp`/`ArrowDown` history.
 
 ---
 
 ## 2. Tech Stack & Scripts
 - **Framework:** React `^18.3.1`, TypeScript `^5.6.3`, Vite `^5.4.11`
 - **Styling:** Tailwind CSS `^3.4.14` + CSS custom properties in [src/index.css](file:///c:/Users/sridh/Desktop/portfolio/src/index.css)
-- **Icons:** `lucide-react` `^0.460.0`
+- **Icons & 3D:** `lucide-react` `^0.460.0`, `three` + `@types/three` (lazy-loaded `Astrolabe3D`, `DeckEmblem3D`, and `LogoWatermark3D` chunks for Blender 5.2 `.glb` models)
 - **Fonts:** `Space Grotesk` (display/headings), `Inter` (body), `JetBrains Mono` (telemetry, IDs, pills)
 - **Commands:**
   - `npm run dev` — Start local Vite dev server (`http://localhost:5173/`)
@@ -32,25 +34,34 @@ A production-ready **Operator-First 5-Card Hard-Surface Command Deck Portfolio**
 ## 3. Repository File Map
 | Path | Responsibility |
 |---|---|
-| `ANIMATION_LOG.md` | 12-iteration animation engineering log, timings, and Playwright verification results |
-| `DESIGN_LOG.md` | 17-iteration design & UI polish log, Lighthouse scores (`94/100/100/92`), and QA results |
-| `index.html` | Root HTML entry, Google Fonts (`Space Grotesk`, `Inter`, `JetBrains Mono`), OG/Twitter meta, astrolabe SVG favicon |
+| `ANIMATION_LOG.md` | Animation engineering log (12 base + v3 motion iterations), timings, and Playwright verification results |
+| `DESIGN_LOG.md` | Design & UI polish log (17 base + 13 Master Loop v3 iterations), Lighthouse scores (`93/100/100/92`), and QA results |
+| `index.html` | Root HTML entry, non-CLS Google Fonts (`display=optional`), OG/Twitter meta, astrolabe SVG favicon |
+| `scripts/build_astrolabe_glb.py` | Headless Blender 5.2 `bmesh` script generating `public/assets/astrolabe_emblem.glb` |
+| `scripts/build_deck_emblems.py` | Headless Blender 5.2 `bmesh` script generating the 5 track emblem `.glb` models (`emblem_kernel.glb`, `emblem_cybersec.glb`, `emblem_asura.glb`, `emblem_fullstack.glb`, `emblem_spatial.glb`) |
+| `public/assets/*.glb` | Exported Blender 5.2 PBR 3D models (`astrolabe_emblem.glb` + 5 `emblem_<track>.glb`) |
 | `src/main.tsx` | React root mount |
 | `src/App.tsx` | View state (`'gateway' \| 'kernel' \| 'cybersec' \| 'asura' \| 'fullstack' \| 'spatial'`), sticky Stage 01 nav + section progress rail, unknown-hash fallback, `CardContextMenu`, lock-on transition, `visibilitychange`, CLI modal, keyboard shortcuts |
 | `src/hooks/useInView.ts` | Reusable one-shot `IntersectionObserver` hook (resolves immediately under `prefers-reduced-motion: reduce`) |
 | `src/hooks/useCountUp.ts` | One-shot `ease-out-expo` counter hook for computed archive stats |
 | `src/utils/links.ts` | `isPlaceholderHref()` helper for disabled "Coming soon" link states |
-| `src/data/portfolioData.ts` | Ground-truth profile, affiliations, mission logs, 5-track metadata, and 24 single-project units with live Vercel deployment URLs & exact GitHub repos |
+| `src/data/portfolioData.ts` | Ground-truth profile, `getPortfolioCounts()`, `ASURA_SYSTEM_NODES`, `ASURA_CITADEL_RELATION`, `PORTFOLIO_TODOS`, affiliations, mission logs, 5-track metadata, and 24 single-project units |
 | `src/index.css` | Theme CSS variables (`[data-flavor='...']`), unified type/spacing/border/glow tokens, `.hud-surface-chamfer`, `.hud-backdrop::before` drift, `.reveal`, astrolabe/deck/CLI/context-menu keyframes, and `prefers-reduced-motion` overrides |
 | `src/components/SplashCover.tsx` | Minimalist Mecha-HUD Splash (`#splash`) with staggered intro, computed telemetry pills (`tabular-nums`), `IntersectionObserver`-gated Scroll Craft `rAF`, and conditional `will-change-transform` |
 | `src/components/HeroBento.tsx` | Stage 01 Operator Dossier, role positioning, 3-col info grid with `useCountUp` stats, one-click copy Phone/Email, primary actions (`Resume`, `GitHub`, `LinkedIn`), and Community & Leadership |
 | `src/components/PortalGateway.tsx` | Stage 01 5-card semicircular project deck, scroll-linked `--deck-progress` fan-out & SVG draw, `pointer: fine` `±4deg` tilt & edge spotlight, dock-to-center lock-on, right-click/`Shift+F10`/long-press `CardContextMenu`, and keyboard shortcuts (`1–5`, arrows, `Enter`/`Space`) |
 | `src/components/PortalCardArt.tsx` | Hard-surface anime-mecha SVG emblems (no wings): stepped bezel, rail clamps, servo locks, split-ring astrolabe, and center sigils |
 | `src/components/AffiliationsAndLogs.tsx` | Stage 01 Verified Milestones & Mission Logs grid with `60ms` staggered `.reveal` |
-| `src/components/TopHudBar.tsx` | Sticky Stage 02 HUD bar with `[ ← OPERATOR & DECK ]`, `>_ CLI` trigger, and 5-tab quick-switcher with sliding `.tab-underline` |
-| `src/components/ProjectCard.tsx` | Tactical unit card with `70ms` entrance stagger, pointer spotlight, `1px` corner reticles, `.status-pulse`, `+N` truncated tags, `500ms` long-press deployed-page launch, and `CardContextMenu` support |
+| `src/components/TopHudBar.tsx` | Scroll-revealed fixed frosted-glass Stage 02 HUD bar (`bg-[#050811]/45 backdrop-blur-xl`) with `[ ← OPERATOR & DECK ]`, `>_ CLI` trigger, and 5-tab quick-switcher with sliding `.tab-underline` |
+| `src/components/LogoWatermark3D.tsx` | Lazy-loaded Three.js `GLTFLoader` Stage 02 background watermark rendering the active track's `.glb` emblem with scroll-revolving outer/inner/core 3D layer groups |
+| `src/components/MissionControlOverlay.tsx` | MacBook-style 4-side Mission Control overview triggered by `450ms` background long-press on Stage 01 (with `getPortfolioCounts()` telemetry) |
+| `src/components/Astrolabe3D.tsx` | Lazy-loaded Three.js `GLTFLoader` renderer for `astrolabe_emblem.glb` with Scroll Craft group counter-rotation and `pointer: fine` tilt |
+| `src/components/DeckEmblem3D.tsx` | Lazy-loaded Three.js `GLTFLoader` renderer for the 5 track `.glb` emblems (`IntersectionObserver`-paused, scroll Z-rotation, `pointer: fine` tilt) |
+| `src/components/TrackSplashHero.tsx` | Stage 02 asymmetric 2-column track landing hero with Blender 3D emblem, `rAF` Scroll Craft, and `#track-units` scroll CTA |
+| `src/components/ProjectCard.tsx` | Tactical unit card with `useInView` `.reveal` (`70ms` stagger), optional chamfered media slot (`project.media`), pointer spotlight, `1px` corner reticles, `.status-pulse`, `+N` truncated tags, `500ms` long-press launch + `LongPressRing`, and `CardContextMenu` support |
 | `src/components/CardContextMenu.tsx` | Portal HUD context menu (`140ms` open / `100ms` close) showing computed track/project stats and quick actions (`[ Open track ]`, `[ Copy link ]`, `[ View in CLI ]`, `[ Open repo ]`) |
-| `src/components/MissionControlOverlay.tsx` | MacBook-style 4-side Mission Control overview triggered by `450ms` background long-press on Stage 01 |
+| `src/components/AsuraSystemView.tsx` | Stage 02 `#asura` inline-SVG 4-node topology (`ASURA-01..04`), data-flow packets, keyboard/hover inspection panel, 2x2 subsystem cards, and Citadel Suite relationship block |
+| `src/components/LongPressRing.tsx` | Portal HUD progress ring (`500ms` card / `450ms` background, `transform`/`opacity`-only, cancellable) |
 | `src/components/TerminalCli.tsx` | Interactive Tactical CLI overlay with `220ms`/`160ms` open/close animations, `18ms`/line skippable typewriter output, `.cli-caret`, `Tab` autocomplete, and command history |
 | `src/components/FooterComms.tsx` | Footer comms terminal with direct contact & profile links |
 
@@ -78,13 +89,15 @@ A production-ready **Operator-First 5-Card Hard-Surface Command Deck Portfolio**
 ## 5. 5-Track Project Inventory (24 Units Total — 1 Project Per Pane)
 1. **`#kernel` (`PROTOCOL 01 // KERNEL & RESEARCH` — 5 Units):** SRFP 2027 eBPF Container Telemetry & Containment; Spectral-Aegis (Patent-Documented 6G ISAC — `spec-aegis-6g.vercel.app`); Dual-Engine Library (`dual-engine-library.vercel.app`, Role `p4`); Toll Plaza Management System (Pure-C); SiliconTree COA & Hardware Security Simulator (`silicontree.vercel.app`).
 2. **`#cybersec` (`PROTOCOL 02 // CYBERSEC & OPS` — 5 Units):** Asura & Citadel Suite (`Citadel_CLI`, `Citadel Relay`, `Citadel-drivelink`); Autonomous AI Security Engine (AASE — `specter-aegis.vercel.app`); Project Vero (`prana-v1-tau.vercel.app`); Wraith Anti-Piracy Engine (`wraith-dap.vercel.app`); SecretVault / AXION (`silicon-rush.vercel.app`).
-3. **`#asura` (`PROTOCOL 03 // ASURA SYSTEMS` — 4 Staging Slots):** `ASURA-01` Core Orchestrator; `ASURA-02` Chaos Recon Subsystem; `ASURA-03` Citadel Defense Matrix; `ASURA-04` Neural HUD & Telemetry Bus.
+3. **`#asura` (`PROTOCOL 03 // ASURA SYSTEMS` — 4 Subsystems):** `ASURA-01` Core Orchestrator (`IN PROGRESS`); `ASURA-02` Chaos Recon Subsystem (`IN PROGRESS`); `ASURA-03` Citadel Defense Matrix (`BUILT`, linked to `Citadel_CLI`, `Citadel Relay`, `Citadel-drivelink`); `ASURA-04` Neural HUD & Telemetry Bus (`BUILT`).
 4. **`#fullstack` (`PROTOCOL 04 // FULL-STACK DEV` — 6 Units):** Campus Marketplace (`gdg1-campus-marketplace.vercel.app`); ClimaFlow (`climaflow-live.vercel.app`); Dayflow HRMS (`oodo-hrms.vercel.app`); Meet Debate Stage (Chrome MV3); S.A.G.E. (`heusk-sage.vercel.app`); The Spare Parts Desk / Navora (`navora-taupe.vercel.app`).
 5. **`#spatial` (`PROTOCOL 05 // 3D & SIMULATION` — 4 Units):** 3D Campus Navigation & Floor-Plan Pipeline; Mecha Roster & Hard-Surface Concept Pipeline; Interactive 3D Bookshelf & Spatial HUD; VoltVigil Digital Twin Simulator (`voltvigil.vercel.app`).
 
 ---
 
-## 6. Pending / Placeholder Links
-Update these in `src/data/portfolioData.ts` when final URLs are ready:
-- `PROFILE.resumeUrl` (`#resume-slot` — renders as `COMING SOON`)
-- `Citadel-drivelink` (`https://drive.google.com/` — renders as `SOON` in context menu)
+## 6. Pending / Placeholder Links & `PORTFOLIO_TODOS`
+Tracked in `PORTFOLIO_TODOS` inside `src/data/portfolioData.ts`:
+- `PROFILE.resumeUrl` (`#resume-slot` — renders as disabled `COMING SOON`)
+- `Citadel-drivelink` (`https://drive.google.com/` — renders as disabled `DRIVE LINK // COMING SOON` / `SOON`)
+- Confirm true `ASURA-01..04` subsystem statuses (`BUILT` / `IN PROGRESS` / `PLANNED`), module links, and `ASURA_CITADEL_RELATION` wording
+- Optional live/demo URLs or `project.media` screenshots/muted loops for units currently linking only to GitHub

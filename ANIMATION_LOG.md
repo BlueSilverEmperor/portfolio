@@ -127,3 +127,36 @@
 - **Files:** `src/components/TerminalCli.tsx`, `src/index.css`
 - **Timings/Easings:** `220ms` open / `160ms` close `--ease-out-expo`, `18ms` line stream.
 - **Verification:** `npm run build` passed (0 errors).
+
+
+---
+
+### v3 Iteration 4 — Asura Status-Driven Motion & Data-Flow Packets
+- **What/Why:** Added status-driven visual encoding (`BUILT` steady glow via `.asura-node-built`, `IN PROGRESS` slow 2.8s `opacity` pulse via `.asura-node-inprogress`, `PLANNED` dashed outline with no glow) and 5 `transform`/`opacity`-only SVG data-flow packets (`.asura-packet`) moving along `ASURA-01..04` bus links. Paused off-screen via `IntersectionObserver` (`.asura-paused`), paused when `data-tab-hidden="true"`, and statically anchored at link midpoints (`animation: none`) under `prefers-reduced-motion: reduce`.
+- **Files:** `src/index.css`, `src/components/AsuraSystemView.tsx`, `ANIMATION_LOG.md`, `DESIGN_LOG.md`
+- **Before/After:** Topology lines and subsystem statuses now convey live data flow and readiness without JS `rAF` loops.
+- **Verification:** `npm run build` passed (`dist/assets/index-BuICqFAc.css 51.88 kB`, `dist/assets/index-CcfRtUQS.js 262.13 kB`); Playwright verified `packetCount: 5`, `packetAnimName: "asuraPacketFlow"`, `inProgressAnimName: "asuraNodePulse"`, `builtFilter: "drop-shadow(rgba(16, 185, 129, 0.35) 0px 0px 8px)"`, `reducedMotion: 'reduce'` -> `reducedPacketAnim: "none"`, `reducedNodeAnim: "none"`, `mainOverflow: false`, `0` console errors.
+- **Skills applied:** `ponytail`, `improve-animations`, `emil-design-eng`
+- **Follow-ups:** Proceed to v3 Iteration 5 (Asura node hover/focus, detail panel, arrow-key & Escape navigation).
+
+
+---
+
+### v3 Iteration 9 — Cancellable Long-Press Progress Ring (500ms Card / 450ms Background)
+- **What/Why:** Added `src/components/LongPressRing.tsx` (`createPortal` HUD reticle ring animated strictly via `transform` and `opacity` with `.longpress-ring-arc` / `.longpress-ring-core`) and wired it to `ProjectCard.tsx` (`500ms`) and `App.tsx` background (`450ms`). Cancels cleanly on pointer up, cancel, leave, or >10px pointer move; static under `prefers-reduced-motion: reduce`.
+- **Files:** `src/components/LongPressRing.tsx`, `src/index.css`, `src/components/ProjectCard.tsx`, `src/App.tsx`, `ANIMATION_LOG.md`, `DESIGN_LOG.md`
+- **Before/After:** Both 500ms card long-press and 450ms background long-press render an immediate visual progress ring at the pointer coordinates.
+- **Verification:** `npm run build` passed (`dist/assets/index-Br7Ru6Mv.css 51.97 kB`, `dist/assets/index-NUYVIbyw.js 268.62 kB`); Playwright verified `hasRing: true`, `anim: "longPressSweep"`, `dur: "500ms"`, and `ringAfterCancel: false` after >10px pointer move.
+- **Skills applied:** `ponytail`, `improve-animations`, `emil-design-eng`
+- **Follow-ups:** Proceed to v3 Iteration 10 (CLI discoverability: `>_` hint with one-time dismissible in-memory tooltip).
+
+
+---
+
+### v3 Iteration 11 — Splash Noise Audit
+- **What/Why:** Stopped the infinite `animate-pulse` loop on the Splash core dot (`#splash circle[r="5"]`) after the `700ms` intro settles (`introSettled` state in `src/components/SplashCover.tsx`), leaving the scroll-driven emblem as the single focal motion on Stage 01 Splash.
+- **Files:** `src/components/SplashCover.tsx`, `ANIMATION_LOG.md`, `DESIGN_LOG.md`
+- **Before/After:** Splash core dot no longer pulses indefinitely after entrance; reduced-motion starts settled immediately.
+- **Verification:** `npm run build` passed (`dist/assets/index-XY66jSkb.css 52.45 kB`, `dist/assets/index-DReasYRG.js 269.63 kB`); Playwright verified after 1s `coreClass: "opacity-90"`, `coreAnim: "none"`.
+- **Skills applied:** `ponytail`, `improve-animations`, `emil-design-eng`
+- **Follow-ups:** Proceed to v3 Iteration 12 (Plain `#<track>` anchors only, no new routing).

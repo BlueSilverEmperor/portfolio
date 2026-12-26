@@ -1,9 +1,8 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { FlavorMode } from '../data/portfolioData';
 import { ContextMenuTarget } from './CardContextMenu';
-import { PortalCardArt } from './PortalCardArt';
 
-const DeckEmblem3D = lazy(() => import('./DeckEmblem3D'));
+const DeckCard3D = lazy(() => import('./DeckCard3D'));
 
 interface PortalGatewayProps {
   onSelectProtocol: (mode: FlavorMode) => void;
@@ -166,14 +165,14 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
     const observer =
       el && typeof IntersectionObserver !== 'undefined'
         ? new IntersectionObserver(
-            ([entry]) => {
-              isIntersecting = entry.isIntersecting;
-              if (isIntersecting) {
-                updateProgress();
-              }
-            },
-            { threshold: 0 }
-          )
+          ([entry]) => {
+            isIntersecting = entry.isIntersecting;
+            if (isIntersecting) {
+              updateProgress();
+            }
+          },
+          { threshold: 0 }
+        )
         : null;
 
     if (el && observer) observer.observe(el);
@@ -256,9 +255,8 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
       aria-labelledby="deck-heading"
       data-deck-offscreen={isDeckOnScreen ? 'false' : 'true'}
       style={{ '--deck-progress': deckProgress.toFixed(3) } as React.CSSProperties}
-      className={`relative mt-8 flex flex-col items-center justify-center overflow-x-hidden py-4 sm:mt-10 ${
-        deckInView ? 'is-deck-visible' : ''
-      }`}
+      className={`relative mt-8 flex flex-col items-center justify-center py-8 sm:mt-10 sm:py-10 ${deckInView ? 'is-deck-visible' : ''
+        }`}
     >
       {/* Semicircular HUD Radar / Orbital Arc SVG */}
       <div
@@ -314,9 +312,8 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
       </div>
 
       <div
-        className={`gateway-grid relative z-10 mx-auto grid w-full max-w-7xl grid-cols-2 place-items-center gap-3 sm:gap-4 md:flex md:items-center md:justify-center md:gap-2.5 lg:gap-4 xl:gap-5 ${
-          deckInView ? 'is-deck-visible' : ''
-        }`}
+        className={`gateway-grid relative z-10 mx-auto grid w-full max-w-[1520px] grid-cols-2 place-items-center gap-3 sm:gap-4 md:flex md:items-center md:justify-center md:gap-2.5 lg:gap-3.5 xl:gap-4 ${deckInView ? 'is-deck-visible' : ''
+          }`}
       >
         {DECK_CARDS.map((card, idx) => {
           const geom = DECK_GEOMETRY[idx];
@@ -334,7 +331,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
           return (
             <div
               key={card.mode}
-              className={`arc-float-${idx} w-full max-w-[178px] sm:max-w-[220px] md:w-[140px] lg:w-[196px] xl:w-[218px]`}
+              className={`arc-float-${idx} w-full max-w-[232px] sm:max-w-[276px] md:w-[170px] lg:w-[236px] xl:w-[264px]`}
             >
               <div
                 role="button"
@@ -424,7 +421,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
                   e.currentTarget.style.removeProperty('--emblem-y');
                 }}
                 aria-label={`Initialize ${card.protocolLabel}: ${card.title}`}
-                className={`arc-card hud-surface-chamfer group relative flex aspect-[3/4] w-full cursor-pointer flex-col items-center justify-between overflow-hidden border border-[#1E3A5F]/80 bg-[#080E1C]/95 px-3 py-5 hover:border-[#38BDF8] active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] sm:px-4 sm:py-6 ${
+                className={`arc-card group relative flex aspect-[3/4] w-full cursor-pointer flex-col items-center justify-end border border-transparent bg-transparent px-7 pb-12 pt-8 active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] sm:px-8 sm:pb-14 sm:pt-9 lg:pb-16 lg:pt-10 ${
                     lockingMode === card.mode
                       ? 'is-locked-on'
                       : lockingMode
@@ -438,41 +435,13 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
                   aria-hidden="true"
                 />
 
-                {/* 4 Glowing Accent Corner Brackets */}
-                <span
-                  className="pointer-events-none absolute left-2 top-2 z-20 h-4 w-4 border-l-2 border-t-2"
-                  style={{ borderColor: card.accentColor }}
-                  aria-hidden="true"
-                />
-                <span
-                  className="pointer-events-none absolute right-2 top-2 z-20 h-4 w-4 border-r-2 border-t-2"
-                  style={{ borderColor: card.accentColor }}
-                  aria-hidden="true"
-                />
-                <span
-                  className="pointer-events-none absolute bottom-2 left-2 z-20 h-4 w-4 border-b-2 border-l-2"
-                  style={{ borderColor: card.accentColor }}
-                  aria-hidden="true"
-                />
-                <span
-                  className="pointer-events-none absolute bottom-2 right-2 z-20 h-4 w-4 border-b-2 border-r-2"
-                  style={{ borderColor: card.accentColor }}
-                  aria-hidden="true"
-                />
-
-                {/* Centered Blender 3D Emblem */}
-                <div className="deck-card-emblem relative z-10 my-auto aspect-square w-[84%]">
-                  {isDeckOnScreen ? (
-                    <Suspense fallback={<PortalCardArt variant={card.mode} />}>
-                      <DeckEmblem3D modelUrl={card.modelUrl} accentColor={card.accentColor} />
-                    </Suspense>
-                  ) : (
-                    <PortalCardArt variant={card.mode} />
-                  )}
-                </div>
+                {/* Unified 3D Card Border + Emblem (single WebGL context per card) */}
+                <Suspense fallback={null}>
+                  <DeckCard3D mode={card.mode} accentColor={card.accentColor} />
+                </Suspense>
 
                 {/* Clean Centered Bottom Track Title */}
-                <h3 className="relative z-10 mt-2 text-center font-display text-[11px] font-bold tracking-[0.08em] text-[#F0F9FF] sm:text-xs lg:text-[13px]">
+                <h3 className="relative z-20 text-center font-display text-[10px] font-bold leading-tight tracking-[0.08em] text-[#F0F9FF] sm:text-[11px] lg:text-xs">
                   {card.displayLabel}
                 </h3>
               </div>
@@ -494,3 +463,5 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
     </section>
   );
 };
+
+export default PortalGateway;

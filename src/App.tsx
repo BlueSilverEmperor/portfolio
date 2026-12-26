@@ -8,7 +8,6 @@ import { FooterComms } from './components/FooterComms';
 import { HeroBento } from './components/HeroBento';
 import { LongPressRing } from './components/LongPressRing';
 import { MissionControlOverlay } from './components/MissionControlOverlay';
-import { PortalGateway } from './components/PortalGateway';
 import { ProjectCard } from './components/ProjectCard';
 import { SplashCover } from './components/SplashCover';
 import { TerminalCli } from './components/TerminalCli';
@@ -18,6 +17,7 @@ import { FLAVOR_META, FlavorMode, PROFILE, PROJECTS_BY_FLAVOR } from './data/por
 import { isPlaceholderHref } from './utils/links';
 
 const LogoWatermark3D = lazy(() => import('./components/LogoWatermark3D'));
+const PortalGateway = lazy(() => import('./components/PortalGateway'));
 
 const TRACK_ACCENTS: Record<FlavorMode, string> = {
   kernel: '#818CF8',
@@ -71,10 +71,36 @@ export function App() {
   const [cliHintDismissed, setCliHintDismissed] = useState(false);
   const [cliPendingCmd, setCliPendingCmd] = useState<string | null>(null);
   const [showSupportingUnits, setShowSupportingUnits] = useState(false);
+  const [loadDeck, setLoadDeck] = useState(false);
+  const deckSentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setShowSupportingUnits(false);
   }, [view]);
+
+  useEffect(() => {
+    if (view !== 'gateway' || loadDeck) return;
+    if (window.location.hash === '#project-deck') {
+      setLoadDeck(true);
+      return;
+    }
+    const el = deckSentinelRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setLoadDeck(true);
+      return;
+    }
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          setLoadDeck(true);
+          io.disconnect();
+        }
+      },
+      { rootMargin: '900px 0px' }
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [view, loadDeck]);
   const [contextMenu, setContextMenu] = useState<CardContextMenuState | null>(null);
   const [overviewOpen, setOverviewOpen] = useState(false);
   const [bgPressPos, setBgPressPos] = useState<{ x: number; y: number } | null>(null);
@@ -420,7 +446,7 @@ export function App() {
 
           <SplashCover />
 
-          <main className="mx-auto max-w-7xl overflow-x-hidden px-4 pb-12 sm:px-6">
+          <main className="mx-auto max-w-[1560px] px-4 pb-12 sm:px-6">
             {/* Section Progress Rail (Desktop >= 1024px) */}
             <nav
               aria-label="Section Progress"
@@ -489,13 +515,35 @@ export function App() {
             )}
             <HeroBento />
             <FeaturedWork onOpenTrack={navigateView} />
-            <PortalGateway
-              onSelectProtocol={handleSelectWithLockOn}
-              lockingMode={lockingMode}
-              onOpenContextMenu={(target, x, y, opener) =>
-                setContextMenu({ target, x, y, opener })
-              }
-            />
+            <div ref={deckSentinelRef} className="min-h-[420px]">
+              {loadDeck ? (
+                <Suspense
+                  fallback={
+                    <div
+                      id="project-deck"
+                      className="mt-8 flex min-h-[420px] items-center justify-center font-mono text-xs tracking-widest text-[#38BDF8]"
+                    >
+                      LOADING PROJECT DECK...
+                    </div>
+                  }
+                >
+                  <PortalGateway
+                    onSelectProtocol={handleSelectWithLockOn}
+                    lockingMode={lockingMode}
+                    onOpenContextMenu={(target, x, y, opener) =>
+                      setContextMenu({ target, x, y, opener })
+                    }
+                  />
+                </Suspense>
+              ) : (
+                <div
+                  id="project-deck"
+                  className="mt-8 flex min-h-[420px] items-center justify-center font-mono text-xs tracking-widest text-[#38BDF8]/60"
+                >
+                  [ PROJECT DECK STANDBY ]
+                </div>
+              )}
+            </div>
             <AffiliationsAndLogs />
           </main>
 

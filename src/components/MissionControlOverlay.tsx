@@ -3,11 +3,13 @@ import { ArrowUpRight, Cpu, Globe, Layers, Orbit, Shield, Terminal, User, X } fr
 import {
   FLAVOR_META,
   FlavorMode,
+  getPortfolioCounts,
   MISSION_LOGS,
   PROFILE,
   PROJECTS_BY_FLAVOR,
-  TRACK_ORDER,
 } from '../data/portfolioData';
+
+const COUNTS = getPortfolioCounts();
 
 interface MissionControlOverlayProps {
   isOpen: boolean;
@@ -61,10 +63,6 @@ export const MissionControlOverlay: React.FC<MissionControlOverlayProps> = ({
 
   if (!isOpen && !closing) return null;
 
-  const activeUnits = Object.values(PROJECTS_BY_FLAVOR)
-    .flat()
-    .filter((p) => p.status !== 'STAGING').length;
-
   return (
     <div
       role="dialog"
@@ -91,7 +89,7 @@ export const MissionControlOverlay: React.FC<MissionControlOverlayProps> = ({
             <p className="font-display text-sm font-bold text-[#F0F9FF]">
               {PROFILE.name} ·{' '}
               <span className="font-mono text-xs font-normal text-[#94A3B8]">
-                {activeUnits} Active Units · {TRACK_ORDER.length} Tracks · {MISSION_LOGS.length} Logs
+                {COUNTS.totalUnits} Total · {COUNTS.deployedUnits} Deployed · {COUNTS.activeUnits} Active
               </span>
             </p>
           </div>
