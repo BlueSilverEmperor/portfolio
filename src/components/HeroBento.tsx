@@ -57,7 +57,7 @@ export const HeroBento: React.FC = () => {
             <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
               <span className="inline-flex items-center gap-2 border border-[var(--border-hud)] bg-[var(--bg-card-elevated)] px-2.5 py-1 font-mono text-[11px] font-medium tracking-wider text-[#10B981]">
                 <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
-                OPERATOR DOSSIER // ONLINE
+                ABOUT · OPERATOR DOSSIER
               </span>
               <span className="font-mono text-xs tracking-wider text-[var(--text-secondary)]">
                 HANDLE: <strong className="text-[#38BDF8]">{PROFILE.handle}</strong>

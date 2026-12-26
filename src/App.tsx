@@ -327,9 +327,10 @@ export function App() {
                 className="flex items-center gap-3 font-mono text-[11px] tracking-wider text-slate-400 sm:gap-4"
               >
                 {[
-                  { id: 'operator', label: 'OPERATOR' },
-                  { id: 'project-deck', label: 'PROJECT DECK' },
-                  { id: 'mission-logs', label: 'MISSION LOGS' },
+                  { id: 'operator', label: 'ABOUT' },
+                  { id: 'featured-work', label: 'FEATURED' },
+                  { id: 'project-deck', label: 'PROJECTS' },
+                  { id: 'mission-logs', label: 'ACHIEVEMENTS' },
                 ].map((item) => {
                   const isActive = activeSection === item.id;
                   return (

@@ -1,8 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ArrowRight } from 'lucide-react';
+import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { FlavorMode } from '../data/portfolioData';
 import { ContextMenuTarget } from './CardContextMenu';
-import { PortalCardArt } from './PortalCardArt';
+
+const DeckEmblem3D = lazy(() => import('./DeckEmblem3D'));
 
 interface PortalGatewayProps {
   onSelectProtocol: (mode: FlavorMode) => void;
@@ -19,16 +19,11 @@ interface GatewayProtocolCard {
   mode: FlavorMode;
   keyHint: string;
   protocolLabel: string;
-  topBadge: string;
   title: string;
-  subtitle: string;
-  ctaLabel: string;
-  imageSrc?: string;
-  svgVariant?: 'kernel' | 'asura' | 'spatial';
-  imageAlt: string;
+  displayLabel: string;
+  modelUrl: string;
   accentColor: string;
   secondaryAccent: string;
-  isCenterStaging?: boolean;
 }
 
 const DECK_CARDS: GatewayProtocolCard[] = [
@@ -36,12 +31,9 @@ const DECK_CARDS: GatewayProtocolCard[] = [
     mode: 'kernel',
     keyHint: '1',
     protocolLabel: 'PROTOCOL 01',
-    topBadge: '[1]',
     title: '01 // KERNEL & RESEARCH',
-    subtitle: '5 RESEARCH & LOW-LEVEL UNITS',
-    ctaLabel: '[ INITIALIZE RESEARCH ]',
-    svgVariant: 'kernel',
-    imageAlt: 'Kernel & Research Holographic Microchip Mecha-HUD Card',
+    displayLabel: 'KERNEL & RESEARCH',
+    modelUrl: '/assets/emblem_kernel.glb',
     accentColor: '#818CF8',
     secondaryAccent: '#38BDF8',
   },
@@ -49,12 +41,9 @@ const DECK_CARDS: GatewayProtocolCard[] = [
     mode: 'cybersec',
     keyHint: '2',
     protocolLabel: 'PROTOCOL 02',
-    topBadge: '[2]',
     title: '02 // CYBERSEC & OPS',
-    subtitle: '5 SECURITY & DEFENSE UNITS',
-    ctaLabel: '[ INITIALIZE CYBERSEC ]',
-    imageSrc: '/assets/card-cybersec.png',
-    imageAlt: 'Cybersec & Ops Holographic Shield Mecha-HUD Card',
+    displayLabel: 'CYBERSEC & OPS',
+    modelUrl: '/assets/emblem_cybersec.glb',
     accentColor: '#10B981',
     secondaryAccent: '#38BDF8',
   },
@@ -62,26 +51,19 @@ const DECK_CARDS: GatewayProtocolCard[] = [
     mode: 'asura',
     keyHint: '3',
     protocolLabel: 'PROTOCOL 03',
-    topBadge: 'STAGING // DUMMY MODULE',
     title: '03 // ASURA SYSTEMS',
-    subtitle: 'AUTONOMOUS CYBERNETIC ARCHITECTURE',
-    ctaLabel: '[ PREVIEW ASURA // DUMMY ]',
-    svgVariant: 'asura',
-    imageAlt: 'Asura Systems Sovereign Crown-Sigil Mecha-HUD Card',
+    displayLabel: 'ASURA SYSTEMS',
+    modelUrl: '/assets/emblem_asura.glb',
     accentColor: '#F43F5E',
     secondaryAccent: '#38BDF8',
-    isCenterStaging: true,
   },
   {
     mode: 'fullstack',
     keyHint: '4',
     protocolLabel: 'PROTOCOL 04',
-    topBadge: '[4]',
     title: '04 // FULL-STACK DEV',
-    subtitle: '6 WEB & APP UNITS',
-    ctaLabel: '[ INITIALIZE FULL-STACK ]',
-    imageSrc: '/assets/card-fullstack.png',
-    imageAlt: 'Full-Stack Dev Holographic Database Mecha-HUD Card',
+    displayLabel: 'FULL-STACK DEV',
+    modelUrl: '/assets/emblem_fullstack.glb',
     accentColor: '#06B6D4',
     secondaryAccent: '#0EA5E9',
   },
@@ -89,12 +71,9 @@ const DECK_CARDS: GatewayProtocolCard[] = [
     mode: 'spatial',
     keyHint: '5',
     protocolLabel: 'PROTOCOL 05',
-    topBadge: '[5]',
     title: '05 // 3D & SIMULATION',
-    subtitle: '4 SPATIAL & SIMULATION UNITS',
-    ctaLabel: '[ INITIALIZE 3D LAB ]',
-    svgVariant: 'spatial',
-    imageAlt: '3D & Simulation Holographic Polyhedron Mecha-HUD Card',
+    displayLabel: '3D & SIMULATION',
+    modelUrl: '/assets/emblem_spatial.glb',
     accentColor: '#2DD4BF',
     secondaryAccent: '#38BDF8',
   },
@@ -276,7 +255,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
       aria-labelledby="deck-heading"
       data-deck-offscreen={isDeckOnScreen ? 'false' : 'true'}
       style={{ '--deck-progress': deckProgress.toFixed(3) } as React.CSSProperties}
-      className={`relative mt-8 flex flex-col items-center justify-center py-4 sm:mt-10 ${
+      className={`relative mt-8 flex flex-col items-center justify-center overflow-x-hidden py-4 sm:mt-10 ${
         deckInView ? 'is-deck-visible' : ''
       }`}
     >
@@ -323,13 +302,13 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
 
       <div className="relative z-10 mb-8 text-center sm:mb-12">
         <p className="font-mono text-xs font-semibold tracking-[0.2em] text-[#38BDF8]">
-          SELECT PROJECT DECK // 05 SPECIALIZED ARCHIVES
+          PROJECT DECK // 05 SPECIALIZED ARCHIVES
         </p>
         <h2
           id="deck-heading"
           className="hud-type-h2 mt-1 font-display font-bold text-[var(--text-primary)]"
         >
-          SELECT SYSTEM PROTOCOL
+          Projects · Select System Protocol
         </h2>
       </div>
 
@@ -354,10 +333,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
           return (
             <div
               key={card.mode}
-              className={`arc-float-${idx} w-full ${card.isCenterStaging
-                ? 'order-first col-span-2 max-w-[235px] sm:max-w-[255px] md:order-none md:w-[148px] lg:w-[208px] xl:w-[232px]'
-                : 'max-w-[178px] sm:max-w-[220px] md:w-[140px] lg:w-[196px] xl:w-[218px]'
-                }`}
+              className={`arc-float-${idx} w-full max-w-[178px] sm:max-w-[220px] md:w-[140px] lg:w-[196px] xl:w-[218px]`}
             >
               <div
                 role="button"
@@ -447,10 +423,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
                   e.currentTarget.style.removeProperty('--emblem-y');
                 }}
                 aria-label={`Initialize ${card.protocolLabel}: ${card.title}`}
-                className={`arc-card group relative aspect-[3/4] w-full cursor-pointer overflow-hidden border bg-[#0B1120] hover:border-[#38BDF8] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] ${card.isCenterStaging
-                  ? 'border-[#F43F5E]/60 shadow-[0_0_24px_rgba(244,63,94,0.18)]'
-                  : 'border-[#1E3A5F]'
-                  } ${
+                className={`arc-card hud-surface-chamfer group relative flex aspect-[3/4] w-full cursor-pointer flex-col items-center justify-between overflow-hidden border border-[#1E3A5F]/80 bg-[#080E1C]/95 px-3 py-5 hover:border-[#38BDF8] active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] sm:px-4 sm:py-6 ${
                     lockingMode === card.mode
                       ? 'is-locked-on'
                       : lockingMode
@@ -458,78 +431,52 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
                       : ''
                   }`}
               >
-                <div className="deck-card-emblem h-full w-full">
-                  {card.imageSrc ? (
-                    <img
-                      src={card.imageSrc}
-                      alt={card.imageAlt}
-                      className="h-full w-full object-cover object-center"
-                    />
-                  ) : (
-                    <PortalCardArt variant={card.svgVariant ?? 'kernel'} />
-                  )}
-                </div>
-
                 {/* Pointer-follow accent edge spotlight */}
                 <div
                   className="deck-card-spotlight pointer-events-none absolute inset-0 z-10 opacity-0 transition-opacity duration-200 group-hover:opacity-100"
                   aria-hidden="true"
                 />
 
-                {/* 1px Corner Reticles */}
+                {/* 4 Glowing Accent Corner Brackets */}
                 <span
-                  className="pointer-events-none absolute left-1.5 top-1.5 z-20 h-2.5 w-2.5 border-l border-t"
+                  className="pointer-events-none absolute left-2 top-2 z-20 h-4 w-4 border-l-2 border-t-2"
                   style={{ borderColor: card.accentColor }}
                   aria-hidden="true"
                 />
                 <span
-                  className="pointer-events-none absolute bottom-1.5 right-1.5 z-20 h-2.5 w-2.5 border-b border-r"
-                  style={{ borderColor: card.secondaryAccent }}
+                  className="pointer-events-none absolute right-2 top-2 z-20 h-4 w-4 border-r-2 border-t-2"
+                  style={{ borderColor: card.accentColor }}
+                  aria-hidden="true"
+                />
+                <span
+                  className="pointer-events-none absolute bottom-2 left-2 z-20 h-4 w-4 border-b-2 border-l-2"
+                  style={{ borderColor: card.accentColor }}
+                  aria-hidden="true"
+                />
+                <span
+                  className="pointer-events-none absolute bottom-2 right-2 z-20 h-4 w-4 border-b-2 border-r-2"
+                  style={{ borderColor: card.accentColor }}
                   aria-hidden="true"
                 />
 
-                {/* Top Tag */}
-                <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex items-center justify-between gap-1 bg-gradient-to-b from-[#04070D]/90 via-[#04070D]/45 to-transparent p-2.5 sm:p-3">
-                  <span
-                    className="font-mono text-[9px] font-semibold tracking-wider sm:text-[10px]"
-                    style={{ color: card.accentColor }}
+                {/* Centered Blender 3D Emblem */}
+                <div className="deck-card-emblem relative z-10 my-auto aspect-square w-[84%]">
+                  <Suspense
+                    fallback={
+                      <div
+                        className="h-full w-full rounded-full border border-dashed opacity-30"
+                        style={{ borderColor: card.accentColor }}
+                      />
+                    }
                   >
-                    {card.protocolLabel}
-                  </span>
-                  <span
-                    className={`border px-1.5 py-0.5 font-mono text-[8px] font-semibold tracking-wider sm:text-[9px] ${card.isCenterStaging
-                      ? 'border-[#F43F5E]/60 bg-[#F43F5E]/15 text-[#FDA4AF]'
-                      : 'border-[#1E3A5F] bg-[#04070D]/85 text-slate-300'
-                      }`}
-                  >
-                    {card.topBadge}
-                  </span>
+                    <DeckEmblem3D modelUrl={card.modelUrl} accentColor={card.accentColor} />
+                  </Suspense>
                 </div>
 
-                {/* Bottom Dark Gradient Scrim + Overlay HUD */}
-                <div className="absolute inset-x-0 bottom-0 z-10 bg-gradient-to-t from-[#04070D] via-[#04070D]/92 to-transparent p-2.5 pt-10 sm:p-3.5 sm:pt-12">
-                  <h3 className="font-display text-xs font-bold tracking-wide text-[#F0F9FF] sm:text-sm">
-                    {card.title}
-                  </h3>
-                  <p className="mt-0.5 truncate font-mono text-[9px] tracking-wider text-slate-300 sm:text-[10px]">
-                    {card.subtitle}
-                  </p>
-
-                  <div
-                    className={`mt-2 flex items-center justify-between border px-2 py-1.5 font-mono text-[9px] font-semibold tracking-wider text-[#F0F9FF] transition-colors duration-200 sm:mt-2.5 sm:px-2.5 sm:py-2 sm:text-[10px] ${card.isCenterStaging
-                      ? 'border-[#F43F5E]/60 bg-[#F43F5E]/15 shadow-[0_0_16px_rgba(244,63,94,0.2)] group-hover:border-[#38BDF8] group-hover:bg-[#38BDF8]/25'
-                      : 'border-[#38BDF8]/50 bg-[#38BDF8]/15 shadow-[0_0_16px_rgba(56,189,248,0.2)] group-hover:border-[#38BDF8] group-hover:bg-[#38BDF8]/25'
-                      }`}
-                  >
-                    <span className="truncate text-[#38BDF8] group-hover:text-white">
-                      {card.ctaLabel}
-                    </span>
-                    <ArrowRight
-                      className="h-3 w-3 shrink-0 text-[#38BDF8] transition-transform duration-200 group-hover:translate-x-0.5"
-                      aria-hidden="true"
-                    />
-                  </div>
-                </div>
+                {/* Clean Centered Bottom Track Title */}
+                <h3 className="relative z-10 mt-2 text-center font-display text-[11px] font-bold tracking-[0.08em] text-[#F0F9FF] sm:text-xs lg:text-[13px]">
+                  {card.displayLabel}
+                </h3>
               </div>
             </div>
           );
@@ -539,7 +486,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
       {/* Centered Arc Telemetry Readout */}
       <div className="relative z-10 mt-8 sm:mt-11">
         <span className="border border-[#1E3A5F] bg-[#0B1120]/90 px-4 py-1.5 font-mono text-[10px] tracking-widest text-[#38BDF8] sm:text-[11px]">
-          [ SELECT PROJECT DECK // 05 UNITS REGISTERED (01 STAGING) ]
+          [ SELECT PROJECT DECK // 05 PROTOCOLS REGISTERED ]
         </span>
       </div>
 

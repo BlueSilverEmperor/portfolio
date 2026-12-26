@@ -19,7 +19,7 @@ export const AffiliationsAndLogs: React.FC = () => {
             id="mission-logs-heading"
             className="font-display text-base font-bold tracking-wide text-[var(--text-primary)] sm:text-lg"
           >
-            VERIFIED MILESTONES &amp; MISSION LOGS
+            Achievements · Verified Milestones &amp; Mission Logs
           </h2>
         </div>
         <span className="font-mono text-[11px] tabular-nums text-[var(--text-muted)]">
