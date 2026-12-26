@@ -60,6 +60,25 @@ export const FeaturedWork: React.FC<FeaturedWorkProps> = ({ onOpenTrack }) => {
                   {item.title}
                 </h3>
 
+                {item.media?.src && (
+                  <div className="hud-surface-chamfer relative mt-3 aspect-video w-full overflow-hidden border border-[var(--border-hud)] bg-[var(--bg-canvas)]">
+                    <span
+                      className="pointer-events-none absolute left-1.5 top-1.5 z-10 h-2 w-2 border-l border-t border-[#38BDF8]"
+                      aria-hidden="true"
+                    />
+                    <span
+                      className="pointer-events-none absolute right-1.5 top-1.5 z-10 h-2 w-2 border-r border-t border-[#38BDF8]"
+                      aria-hidden="true"
+                    />
+                    <img
+                      src={item.media.src}
+                      alt={item.media.alt || `${item.title} screenshot`}
+                      loading="lazy"
+                      className="h-full w-full object-cover object-top"
+                    />
+                  </div>
+                )}
+
                 <dl className="mt-3 space-y-2 text-sm leading-relaxed">
                   <div>
                     <dt className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--text-muted)]">

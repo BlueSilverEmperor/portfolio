@@ -332,3 +332,9 @@
 - **Files Changed:** `src/components/HeroBento.tsx`, `src/components/PortalGateway.tsx`, `src/components/AffiliationsAndLogs.tsx`, `src/App.tsx`, `DESIGN_LOG.md`
 - **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-DWS6-dYA.js 276.52 kB`). Playwright verified `hasAbout: true`, `hasProjects: true`, `hasAchievements: true`, `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors.
 - **Skills Used:** `ponytail`, `frontend-design`, `browser-automation-playwright`
+
+### Task 8 — Real App Screenshots on Featured Work
+- **Task & Pass Condition:** Captured real screenshots from the 4 running Vercel deployments (`specter-aegis.vercel.app`, `spec-aegis-6g.vercel.app`, `oodo-hrms.vercel.app`, `voltvigil.vercel.app`) into `public/assets/featured/` and rendered them in chamfered 16:9 preview frames inside `FeaturedWork.tsx`.
+- **Files Changed:** `public/assets/featured/*.png`, `src/data/portfolioData.ts`, `src/components/FeaturedWork.tsx`, `DESIGN_LOG.md`
+- **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-B18b3rHM.js 277.60 kB`). Playwright verified `imgCount: 4`, `allLoaded: true`, `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors.
+- **Skills Used:** `ponytail`, `frontend-design`, `browser-automation-playwright`

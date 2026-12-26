@@ -805,6 +805,7 @@ export interface FeaturedProjectItem {
   stack: string[];
   liveUrl?: string;
   sourceUrl: string;
+  media?: ProjectMedia;
 }
 
 export const FEATURED_PROJECTS: FeaturedProjectItem[] = [
@@ -820,6 +821,11 @@ export const FEATURED_PROJECTS: FeaturedProjectItem[] = [
     stack: ['Python', 'Docker', 'iptables', 'SHAP'],
     liveUrl: 'https://specter-aegis.vercel.app',
     sourceUrl: 'https://github.com/BlueSilverEmperor/Specter-AEGIS',
+    media: {
+      src: '/assets/featured/aase.png',
+      type: 'image',
+      alt: 'Autonomous AI Security Engine (AASE) live dashboard',
+    },
   },
   {
     id: 'spectral-aegis',
@@ -833,6 +839,11 @@ export const FEATURED_PROJECTS: FeaturedProjectItem[] = [
     stack: ['ADALM-Pluto SDR', '6G ISAC', 'RF Security', 'Python'],
     liveUrl: 'https://spec-aegis-6g.vercel.app',
     sourceUrl: 'https://github.com/BlueSilverEmperor/spec-aegis-6g',
+    media: {
+      src: '/assets/featured/spectral-aegis.png',
+      type: 'image',
+      alt: 'Spectral-Aegis 6G ISAC live spectrum and sensing dashboard',
+    },
   },
   {
     id: 'dayflow-hrms',
@@ -846,6 +857,11 @@ export const FEATURED_PROJECTS: FeaturedProjectItem[] = [
     stack: ['Python', 'Flask', 'MySQL', 'Docker'],
     liveUrl: 'https://oodo-hrms.vercel.app',
     sourceUrl: 'https://github.com/BlueSilverEmperor/oodo',
+    media: {
+      src: '/assets/featured/dayflow-hrms.png',
+      type: 'image',
+      alt: 'Dayflow HRMS live web application',
+    },
   },
   {
     id: 'voltvigil-twin',
@@ -859,6 +875,11 @@ export const FEATURED_PROJECTS: FeaturedProjectItem[] = [
     stack: ['Python', 'Weibull Modeling', 'Simulation', 'Data Visualization'],
     liveUrl: 'https://voltvigil.vercel.app',
     sourceUrl: 'https://github.com/BlueSilverEmperor/VoltVigil',
+    media: {
+      src: '/assets/featured/voltvigil.png',
+      type: 'image',
+      alt: 'VoltVigil Digital Twin Simulator live dashboard',
+    },
   },
 ];
 
