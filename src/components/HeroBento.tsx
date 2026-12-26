@@ -101,22 +101,24 @@ export const HeroBento: React.FC = () => {
                   DIRECT COMMS (CLICK TO COPY)
                 </p>
                 <div className="mt-1.5 flex flex-col gap-1.5">
-                  <button
-                    type="button"
-                    onClick={() => handleCopy('phone', PROFILE.phone)}
-                    className="inline-flex min-h-[36px] items-center justify-between gap-2 border border-[var(--border-hud)] bg-[var(--bg-card)] px-2.5 py-1 font-mono text-xs text-[var(--text-primary)] transition-colors duration-200 hover:border-[#10B981] hover:text-[#10B981] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-                    title="Copy phone number"
-                  >
-                    <span className="inline-flex items-center gap-1.5">
-                      {copiedField === 'phone' ? (
-                        <Check className="copy-pop h-3.5 w-3.5 text-[#10B981]" aria-hidden="true" />
-                      ) : (
-                        <Phone className="h-3.5 w-3.5 text-[#10B981]" aria-hidden="true" />
-                      )}
-                      <span>{copiedField === 'phone' ? 'COPIED' : PROFILE.phone}</span>
-                    </span>
-                    <Copy className="h-3 w-3 opacity-60" aria-hidden="true" />
-                  </button>
+                  {PROFILE.showPhonePublicly && (
+                    <button
+                      type="button"
+                      onClick={() => handleCopy('phone', PROFILE.phone)}
+                      className="inline-flex min-h-[36px] items-center justify-between gap-2 border border-[var(--border-hud)] bg-[var(--bg-card)] px-2.5 py-1 font-mono text-xs text-[var(--text-primary)] transition-colors duration-200 hover:border-[#10B981] hover:text-[#10B981] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                      title="Copy phone number"
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        {copiedField === 'phone' ? (
+                          <Check className="copy-pop h-3.5 w-3.5 text-[#10B981]" aria-hidden="true" />
+                        ) : (
+                          <Phone className="h-3.5 w-3.5 text-[#10B981]" aria-hidden="true" />
+                        )}
+                        <span>{copiedField === 'phone' ? 'COPIED' : PROFILE.phone}</span>
+                      </span>
+                      <Copy className="h-3 w-3 opacity-60" aria-hidden="true" />
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={() => handleCopy('email', PROFILE.emailLabel)}

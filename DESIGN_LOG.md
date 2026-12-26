@@ -338,3 +338,9 @@
 - **Files Changed:** `public/assets/featured/*.png`, `src/data/portfolioData.ts`, `src/components/FeaturedWork.tsx`, `DESIGN_LOG.md`
 - **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-B18b3rHM.js 277.60 kB`). Playwright verified `imgCount: 4`, `allLoaded: true`, `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors.
 - **Skills Used:** `ponytail`, `frontend-design`, `browser-automation-playwright`
+
+### Task 9 — Accuracy (Patent & Phone Gating)
+- **Task & Pass Condition:** Removed unconfirmed `"Patent-Documented"` claim from `Spectral-Aegis` and gated public phone number display (`HeroBento.tsx`, `FooterComms.tsx`, `TerminalCli.tsx`) behind `PROFILE.showPhonePublicly` (default `false` when blank).
+- **Files Changed:** `src/data/portfolioData.ts`, `src/components/HeroBento.tsx`, `src/components/FooterComms.tsx`, `src/components/TerminalCli.tsx`, `DESIGN_LOG.md`
+- **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-DReax1zK.js 275.88 kB`). Playwright on `/` and `#kernel` verified `hasPhone: false`, `hasPatent: false`, `hasSpectral: true`, `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors.
+- **Skills Used:** `ponytail`, `senior-frontend`, `browser-automation-playwright`

@@ -29,13 +29,15 @@ export const FooterComms: React.FC<FooterCommsProps> = ({ mode }) => {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <a
-            href={`tel:${PROFILE.phone}`}
-            className="inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--border-hud)] bg-[var(--bg-card-elevated)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] transition-colors duration-200 hover:border-[var(--accent-secondary)]"
-          >
-            <Phone className="h-3.5 w-3.5 text-[var(--accent-secondary)]" aria-hidden="true" />
-            <span>{PROFILE.phone}</span>
-          </a>
+          {PROFILE.showPhonePublicly && (
+            <a
+              href={`tel:${PROFILE.phone}`}
+              className="inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--border-hud)] bg-[var(--bg-card-elevated)] px-3 py-2 font-mono text-xs text-[var(--text-primary)] transition-colors duration-200 hover:border-[var(--accent-secondary)]"
+            >
+              <Phone className="h-3.5 w-3.5 text-[var(--accent-secondary)]" aria-hidden="true" />
+              <span>{PROFILE.phone}</span>
+            </a>
+          )}
           <a
             href={PROFILE.githubUrl}
             target="_blank"

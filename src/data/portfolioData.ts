@@ -48,6 +48,7 @@ export const PROFILE = {
   institution: 'Nitte Meenakshi Institute of Technology (NMIT), Bengaluru',
   expectedGraduation: 'Expected Graduation: 2029',
   phone: '8088053103',
+  showPhonePublicly: false,
   githubUrl: 'https://github.com/BlueSilverEmperor',
   linkedinUrl: 'https://www.linkedin.com/in/sridhar-sahu-bluesilveremperor/',
   email: 'mailto:sridharsahu.nov07@gmail.com',
@@ -173,7 +174,7 @@ export const PROJECTS_BY_FLAVOR: Record<FlavorMode, ProjectUnit[]> = {
     {
       id: 'spectral-aegis',
       unitCode: 'UNIT-02',
-      title: 'SPECTRAL-AEGIS (PATENT-DOCUMENTED 6G ISAC)',
+      title: 'SPECTRAL-AEGIS (6G ISAC)',
       subtitle: 'ADALM-Pluto SDR Physical-Layer Security',
       status: 'DEPLOYED',
       summary:
@@ -888,6 +889,7 @@ export const PORTFOLIO_TODOS: string[] = [
   'Supply one-line intro (who you are, what you build, role you want) in PROFILE.oneLineIntro.',
   'Supply verified real results/metrics for Spectral-Aegis, Dayflow HRMS, and VoltVigil in FEATURED_PROJECTS.',
   'Confirm top 1 or 2 achievements in TOP_ACHIEVEMENT_IDS to highlight in the Operator Dossier.',
+  'Confirm Spectral-Aegis patent status and whether to display phone number publicly (PROFILE.showPhonePublicly).',
   'Supply final Citadel-drivelink URL in PROJECTS_BY_FLAVOR.cybersec (currently "https://drive.google.com/").',
   'Confirm true subsystem statuses (BUILT / IN PROGRESS / PLANNED) and Citadel relationship copy for ASURA-01..04.',
   'Supply optional live/demo URLs or media (screenshot/loop) for units currently linking only to GitHub.',

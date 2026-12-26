@@ -246,9 +246,11 @@ export const TerminalCli: React.FC<TerminalCliProps> = ({
         out.push({ kind: 'out', text: `  [${l.badge}] ${l.title} (${l.context})` });
       });
     } else if (cmd === 'contact') {
+      out.push({ kind: 'accent', text: 'DIRECT COMMS:' });
+      if (PROFILE.showPhonePublicly) {
+        out.push({ kind: 'out', text: `  Phone:    ${PROFILE.phone}` });
+      }
       out.push(
-        { kind: 'accent', text: 'DIRECT COMMS:' },
-        { kind: 'out', text: `  Phone:    ${PROFILE.phone}` },
         { kind: 'out', text: `  Email:    ${PROFILE.emailLabel}` },
         { kind: 'out', text: `  GitHub:   ${PROFILE.githubUrl}` },
         { kind: 'out', text: `  LinkedIn: ${PROFILE.linkedinUrl}` }
