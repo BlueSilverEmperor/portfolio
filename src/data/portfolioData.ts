@@ -6,6 +6,13 @@ export interface ProjectLink {
   variant: 'primary' | 'secondary';
 }
 
+export interface ProjectMedia {
+  src: string;
+  type: 'image' | 'video';
+  alt?: string;
+  poster?: string;
+}
+
 export interface ProjectUnit {
   id: string;
   unitCode: string;
@@ -16,6 +23,7 @@ export interface ProjectUnit {
   metaNote?: string;
   tags: string[];
   links: ProjectLink[];
+  media?: ProjectMedia;
 }
 
 export interface AffiliationItem {
@@ -45,6 +53,7 @@ export const PROFILE = {
   email: 'mailto:sridharsahu.nov07@gmail.com',
   emailLabel: 'sridharsahu.nov07@gmail.com',
   resumeUrl: '#resume-slot',
+  oneLineIntro: '',
 };
 
 export const FLAVOR_META: Record<
@@ -86,16 +95,16 @@ export const FLAVOR_META: Record<
     unitBadgeLabel: '05 UNITS',
   },
   asura: {
-    code: 'PROTOCOL 03 // ASURA SYSTEMS — MODULE INITIALIZATION PENDING',
-    tabLabel: '03 ASURA [DUMMY]',
+    code: 'PROTOCOL 03 // ASURA SYSTEMS',
+    tabLabel: '03 ASURA',
     label: 'Asura Systems',
-    shortLabel: 'ASURA-STAGING',
-    roleHeadline: 'Autonomous Cybernetic Architecture [Staging]',
+    shortLabel: 'ASURA-SYSTEMS',
+    roleHeadline: 'Autonomous Cybernetic Architecture',
     tagline:
-      'Staging workspace for upcoming Asura Systems modules—placeholder slots ready for core orchestrator, recon, defense matrix, and neural HUD specs.',
-    telemetryTag: 'TRACK 03 // STAGING + DUMMY DOSSIER',
-    sectionTitle: 'ASURA SYSTEMS // STAGING MODULE SLOTS',
-    unitBadgeLabel: '04 STAGING SLOTS',
+      'Modular command orchestration uniting Chaos reconnaissance, Citadel defense containment, and the Neural HUD telemetry bus.',
+    telemetryTag: 'TRACK 03 // ORCHESTRATOR + RECON + DEFENSE + HUD',
+    sectionTitle: 'ASURA SYSTEMS // ARCHITECTURE & SUBSYSTEMS',
+    unitBadgeLabel: '04 SUBSYSTEMS',
   },
   fullstack: {
     code: 'PROTOCOL 04 // FULL-STACK DEV',
@@ -130,6 +139,17 @@ export const TRACK_ORDER: FlavorMode[] = [
   'fullstack',
   'spatial',
 ];
+
+export interface PortfolioCounts {
+  totalUnits: number;
+  deployedUnits: number;
+  activeUnits: number;
+  stagingUnits: number;
+  nonStagingUnits: number;
+  trackCount: number;
+  liveTrackCount: number;
+  milestoneCount: number;
+}
 
 export const PROJECTS_BY_FLAVOR: Record<FlavorMode, ProjectUnit[]> = {
   kernel: [
@@ -659,4 +679,124 @@ export const MISSION_LOGS: MissionLogItem[] = [
       'Coincent Cyber Security & Ethical Hacking Industrial Training; Google Cloud Career Readiness & Skills Boost (6th Edition NMIT Cohort).',
     badge: 'CERTIFIED',
   },
+];
+
+export function getPortfolioCounts(): PortfolioCounts {
+  const allProjects = Object.values(PROJECTS_BY_FLAVOR).flat();
+  const deployedUnits = allProjects.filter(
+    (p) => p.status === 'DEPLOYED' || p.status === 'FINALIST'
+  ).length;
+  const activeUnits = allProjects.filter((p) => p.status === 'ACTIVE').length;
+  const stagingUnits = allProjects.filter((p) => p.status === 'STAGING').length;
+  const nonStagingUnits = allProjects.length - stagingUnits;
+  const liveTrackCount = TRACK_ORDER.filter((t) =>
+    PROJECTS_BY_FLAVOR[t].some((p) => p.status !== 'STAGING')
+  ).length;
+
+  return {
+    totalUnits: allProjects.length,
+    deployedUnits,
+    activeUnits,
+    stagingUnits,
+    nonStagingUnits,
+    trackCount: TRACK_ORDER.length,
+    liveTrackCount,
+    milestoneCount: MISSION_LOGS.length,
+  };
+}
+
+export type AsuraSubsystemStatus = 'BUILT' | 'IN PROGRESS' | 'PLANNED';
+
+export interface AsuraSubsystemNode {
+  id: string;
+  code: string;
+  title: string;
+  role: string;
+  status: AsuraSubsystemStatus;
+  purpose: string;
+  tags: string[];
+  linkHref?: string;
+  linkLabel?: string;
+  x: number;
+  y: number;
+  connections: string[];
+}
+
+// TODO: confirm true subsystem statuses (BUILT / IN PROGRESS / PLANNED) and links
+export const ASURA_SYSTEM_NODES: AsuraSubsystemNode[] = [
+  {
+    id: 'asura-01',
+    code: 'ASURA-01',
+    title: 'Core Orchestrator',
+    role: 'Command Routing & Dispatch',
+    status: 'IN PROGRESS',
+    purpose:
+      'Routes operator commands, normalizes subsystem telemetry, and coordinates execution across recon, defense, and HUD layers.',
+    tags: ['Python', 'Event Bus', 'CLI Routing'],
+    x: 180,
+    y: 90,
+    connections: ['asura-02', 'asura-03', 'asura-04'],
+  },
+  {
+    id: 'asura-02',
+    code: 'ASURA-02',
+    title: 'Chaos Recon Subsystem',
+    role: 'Surface Mapping & Telemetry',
+    status: 'IN PROGRESS',
+    purpose:
+      'Modular reconnaissance pipeline for automated surface mapping, service fingerprinting, and structured event ingestion.',
+    tags: ['Scapy', 'Recon', 'Telemetry'],
+    x: 540,
+    y: 90,
+    connections: ['asura-01', 'asura-03'],
+  },
+  {
+    id: 'asura-03',
+    code: 'ASURA-03',
+    title: 'Citadel Defense Matrix',
+    role: 'Containment & Zero-Trust Relay',
+    status: 'BUILT',
+    purpose:
+      'Applies automated firewall containment rules and bridges encrypted P2P relay transfers via the Citadel suite.',
+    tags: ['iptables', 'TLS', 'Zero-Trust'],
+    linkHref: 'https://github.com/BlueSilverEmperor',
+    linkLabel: 'Citadel Suite Repo',
+    x: 180,
+    y: 250,
+    connections: ['asura-01', 'asura-02', 'asura-04'],
+  },
+  {
+    id: 'asura-04',
+    code: 'ASURA-04',
+    title: 'Neural HUD & Telemetry Bus',
+    role: 'Operator Interface Layer',
+    status: 'BUILT',
+    purpose:
+      'Multimodal HUD interface streaming live subsystem states, alerts, and operator commands.',
+    tags: ['HUD', 'Web UI', 'Streaming'],
+    linkHref: 'https://asura-hud.vercel.app',
+    linkLabel: 'Live HUD',
+    x: 540,
+    y: 250,
+    connections: ['asura-01', 'asura-03'],
+  },
+];
+
+// TODO: confirm Citadel relationship wording
+export const ASURA_CITADEL_RELATION = {
+  heading: 'CITADEL SUITE INTEGRATION (ASURA-03)',
+  note: 'TODO: confirm — Citadel_CLI, Citadel Relay, and Citadel-drivelink operate as the defensive and zero-trust transport arm linked to ASURA-03.',
+  relatedUnits: [
+    { label: 'Citadel_CLI', detail: 'Host containment & firewall policy enforcement' },
+    { label: 'Citadel Relay', detail: 'Zero-trust hybrid P2P TLS file transfer' },
+    { label: 'Citadel-drivelink', detail: 'Archive link (pending final URL)' },
+  ],
+};
+
+export const PORTFOLIO_TODOS: string[] = [
+  'Supply final hosted Resume PDF URL in PROFILE.resumeUrl (currently "#resume-slot").',
+  'Supply one-line intro (who you are, what you build, role you want) in PROFILE.oneLineIntro.',
+  'Supply final Citadel-drivelink URL in PROJECTS_BY_FLAVOR.cybersec (currently "https://drive.google.com/").',
+  'Confirm true subsystem statuses (BUILT / IN PROGRESS / PLANNED) and Citadel relationship copy for ASURA-01..04.',
+  'Supply optional live/demo URLs or media (screenshot/loop) for units currently linking only to GitHub.',
 ];

@@ -296,3 +296,9 @@
 - **Files Changed:** `src/components/SplashCover.tsx`, `src/components/HeroBento.tsx`, `src/App.tsx`, `src/components/TopHudBar.tsx`, `src/components/FooterComms.tsx`, `DESIGN_LOG.md`
 - **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-CcIMVLmf.js 270.68 kB`). Playwright verified `resumeCount: 0` and `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors, keyboard `Tab` focus works, and `prefers-reduced-motion: reduce` yields `emblemAnim: "none"`.
 - **Skills Used:** `ponytail`, `senior-frontend`, `browser-automation-playwright`
+
+### Task 2 — One-Line Intro Slot
+- **Task & Pass Condition:** One-line intro directly under the operator's name on the splash, readable without scrolling; hidden cleanly and recorded in `PORTFOLIO_TODOS` when blank.
+- **Files Changed:** `src/data/portfolioData.ts`, `src/components/SplashCover.tsx`, `DESIGN_LOG.md`
+- **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-B-jWsECW.js 270.71 kB`). Playwright verified `splashPCount: 0` (no invented intro rendered) and `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors, and `prefers-reduced-motion: reduce` respected.
+- **Skills Used:** `ponytail`, `senior-frontend`, `browser-automation-playwright`

@@ -190,6 +190,18 @@ export const SplashCover: React.FC = () => {
               {lastName && <span className="block">{lastName}</span>}
             </h1>
 
+            {PROFILE.oneLineIntro && (
+              <p
+                className={`mt-3 max-w-[46ch] text-sm leading-relaxed text-[#CBD5E1] sm:text-base ${wcClass}`}
+                style={{
+                  transform: `translateY(${titleY.toFixed(1)}px)`,
+                  opacity: contentOpacity,
+                }}
+              >
+                {PROFILE.oneLineIntro}
+              </p>
+            )}
+
             {/* Chamfered Command Deck Pill CTA with dot-capped side hairlines */}
             <div
               className="splash-cta-in mt-6 flex items-center gap-2.5"
