@@ -3,6 +3,7 @@ import { FileText, Terminal } from 'lucide-react';
 import { AffiliationsAndLogs } from './components/AffiliationsAndLogs';
 import { AsuraSystemView } from './components/AsuraSystemView';
 import { CardContextMenu, CardContextMenuState } from './components/CardContextMenu';
+import { FeaturedWork } from './components/FeaturedWork';
 import { FooterComms } from './components/FooterComms';
 import { HeroBento } from './components/HeroBento';
 import { LongPressRing } from './components/LongPressRing';
@@ -481,6 +482,7 @@ export function App() {
               </div>
             )}
             <HeroBento />
+            <FeaturedWork onOpenTrack={navigateView} />
             <PortalGateway
               onSelectProtocol={handleSelectWithLockOn}
               lockingMode={lockingMode}

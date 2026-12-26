@@ -302,3 +302,9 @@
 - **Files Changed:** `src/data/portfolioData.ts`, `src/components/SplashCover.tsx`, `DESIGN_LOG.md`
 - **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-B-jWsECW.js 270.71 kB`). Playwright verified `splashPCount: 0` (no invented intro rendered) and `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors, and `prefers-reduced-motion: reduce` respected.
 - **Skills Used:** `ponytail`, `senior-frontend`, `browser-automation-playwright`
+
+### Task 3 — Featured Work Section
+- **Task & Pass Condition:** Added a `Featured Work / Selected Projects` section (`#featured-work`) between the Operator Dossier and the 5-card Project Deck showing Problem, What I built, verified Result (hidden if blank), and visible `Live demo` + `Source` links for the 4 confirmed projects (AASE, Spectral-Aegis, Dayflow HRMS, VoltVigil).
+- **Files Changed:** `src/data/portfolioData.ts`, `src/components/FeaturedWork.tsx`, `src/App.tsx`, `DESIGN_LOG.md`
+- **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-5w7T90eG.js 276.56 kB`). Playwright verified `cards: 4`, `liveLinks: 8`, `hasIsVisible: true`, `opacity: "1"`, `reducedTransition: "0s"`, `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors.
+- **Skills Used:** `ponytail`, `frontend-design`, `senior-frontend`, `browser-automation-playwright`

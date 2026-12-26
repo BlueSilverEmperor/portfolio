@@ -793,9 +793,77 @@ export const ASURA_CITADEL_RELATION = {
   ],
 };
 
+export interface FeaturedProjectItem {
+  id: string;
+  track: FlavorMode;
+  title: string;
+  problem: string;
+  built: string;
+  result: string;
+  stack: string[];
+  liveUrl?: string;
+  sourceUrl: string;
+}
+
+export const FEATURED_PROJECTS: FeaturedProjectItem[] = [
+  {
+    id: 'aase',
+    track: 'cybersec',
+    title: 'Autonomous AI Security Engine (AASE)',
+    problem:
+      'Containerized microservices need real-time intrusion detection and automated containment without opaque black-box rules.',
+    built:
+      'Containerized Python intrusion detection and automated iptables firewall containment engine with SHAP explainability and a Streamlit dashboard.',
+    result: 'SPECTRE 24-Hour National Hackathon Finalist (BMSITM).',
+    stack: ['Python', 'Docker', 'iptables', 'SHAP'],
+    liveUrl: 'https://specter-aegis.vercel.app',
+    sourceUrl: 'https://github.com/BlueSilverEmperor/Specter-AEGIS',
+  },
+  {
+    id: 'spectral-aegis',
+    track: 'kernel',
+    title: 'Spectral-Aegis (6G ISAC)',
+    problem:
+      '6G Integrated Sensing and Communication (ISAC) links are exposed to physical-layer RF spoofing and signal interference.',
+    built:
+      'ADALM-Pluto Software Defined Radio physical-layer security prototype in Python with RF signal fingerprinting and adaptive defense agents.',
+    result: '',
+    stack: ['ADALM-Pluto SDR', '6G ISAC', 'RF Security', 'Python'],
+    liveUrl: 'https://spec-aegis-6g.vercel.app',
+    sourceUrl: 'https://github.com/BlueSilverEmperor/spec-aegis-6g',
+  },
+  {
+    id: 'dayflow-hrms',
+    track: 'fullstack',
+    title: 'Dayflow HRMS',
+    problem:
+      'Engineering teams need unified attendance, payroll, and HR workflow tracking in one self-hostable application.',
+    built:
+      'Full-stack Flask and MySQL HR and payroll platform packaged with Docker, built as Team Lead for the Odoo × NMIT Hackathon.',
+    result: '',
+    stack: ['Python', 'Flask', 'MySQL', 'Docker'],
+    liveUrl: 'https://oodo-hrms.vercel.app',
+    sourceUrl: 'https://github.com/BlueSilverEmperor/oodo',
+  },
+  {
+    id: 'voltvigil-twin',
+    track: 'spatial',
+    title: 'VoltVigil Digital Twin Simulator',
+    problem:
+      'EV operators need visibility into component degradation and reliability curves before hardware failures occur.',
+    built:
+      'Interactive Python digital twin simulator modeling EV telemetry and Weibull reliability distributions.',
+    result: '',
+    stack: ['Python', 'Weibull Modeling', 'Simulation', 'Data Visualization'],
+    liveUrl: 'https://voltvigil.vercel.app',
+    sourceUrl: 'https://github.com/BlueSilverEmperor/VoltVigil',
+  },
+];
+
 export const PORTFOLIO_TODOS: string[] = [
   'Supply final hosted Resume PDF URL in PROFILE.resumeUrl (currently "#resume-slot").',
   'Supply one-line intro (who you are, what you build, role you want) in PROFILE.oneLineIntro.',
+  'Supply verified real results/metrics for Spectral-Aegis, Dayflow HRMS, and VoltVigil in FEATURED_PROJECTS.',
   'Supply final Citadel-drivelink URL in PROJECTS_BY_FLAVOR.cybersec (currently "https://drive.google.com/").',
   'Confirm true subsystem statuses (BUILT / IN PROGRESS / PLANNED) and Citadel relationship copy for ASURA-01..04.',
   'Supply optional live/demo URLs or media (screenshot/loop) for units currently linking only to GitHub.',
