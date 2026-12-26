@@ -140,7 +140,8 @@
 }
 
 @layer base {
-  html {
+  html,
+  body {
     background-color: var(--bg-canvas);
     color: var(--text-primary);
     font-family: 'Inter', sans-serif;
@@ -645,6 +646,22 @@
     transform 160ms var(--ease-out-expo) !important;
 }
 
+.stage-shell.stage-exiting #splash,
+.stage-shell.stage-exiting #operator,
+.stage-shell.stage-exiting #mission-logs {
+  opacity: 0;
+  transition: opacity 180ms var(--ease-out-expo);
+}
+
+.stage-stage2-exiting {
+  opacity: 0;
+  transform: scale(0.982);
+  transition:
+    opacity 190ms var(--ease-out-expo),
+    transform 190ms var(--ease-out-expo);
+  pointer-events: none;
+}
+
 @keyframes scanlineWipe {
   0% {
     opacity: 0;
@@ -1032,7 +1049,9 @@
   .mc-from-right {
     animation: none !important;
   }
-  .stage-shell {
+  .stage-shell,
+  .stage-shell.stage-exiting,
+  .stage-stage2-exiting {
     transition: none !important;
   }
   .magnetic-btn {
@@ -1048,5 +1067,92 @@
   .hud-card-interactive:hover,
   .arc-card:hover {
     transform: none !important;
+  }
+  .asura-node-inprogress,
+  .asura-packet,
+  .longpress-ring-arc,
+  .longpress-ring-core {
+    animation: none !important;
+  }
+  .asura-packet {
+    transform: translate3d(var(--xm, 0px), var(--ym, 0px), 0) !important;
+    opacity: 0.65 !important;
+  }
+}
+
+/* Asura System Topology Status & Data-Flow Motion */
+.asura-node-built {
+  filter: drop-shadow(0 0 8px rgba(16, 185, 129, 0.35));
+}
+
+.asura-node-inprogress {
+  animation: asuraNodePulse 2.8s var(--ease-hud-smooth, cubic-bezier(0.22, 1, 0.36, 1)) infinite;
+}
+
+.asura-packet {
+  animation: asuraPacketFlow var(--pkt-dur, 4.4s) linear infinite;
+  animation-delay: var(--pkt-delay, 0s);
+}
+
+.asura-paused .asura-node-inprogress,
+.asura-paused .asura-packet {
+  animation-play-state: paused !important;
+}
+
+@keyframes asuraNodePulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.68;
+  }
+}
+
+@keyframes asuraPacketFlow {
+  0% {
+    transform: translate3d(var(--x1, 0px), var(--y1, 0px), 0) scale(0.75);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  88% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(var(--x2, 0px), var(--y2, 0px), 0) scale(0.75);
+    opacity: 0;
+  }
+}
+
+/* Long-press progress ring (transform + opacity only) */
+.longpress-ring-arc {
+  transform-origin: 22px 22px;
+  animation: longPressSweep var(--press-dur, 450ms) linear forwards;
+}
+
+.longpress-ring-core {
+  animation: longPressCore var(--press-dur, 450ms) linear forwards;
+}
+
+@keyframes longPressSweep {
+  from {
+    transform: rotate(-90deg);
+    opacity: 0.45;
+  }
+  to {
+    transform: rotate(270deg);
+    opacity: 1;
+  }
+}
+
+@keyframes longPressCore {
+  from {
+    transform: translate(-50%, -50%) scale(0.35);
+    opacity: 0.35;
+  }
+  to {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 0.95;
   }
 }

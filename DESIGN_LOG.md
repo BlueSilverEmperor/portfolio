@@ -314,3 +314,9 @@
 - **Files Changed:** `src/data/portfolioData.ts`, `src/components/HeroBento.tsx`, `DESIGN_LOG.md`
 - **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-DaY4sfm7.js 277.24 kB`). Playwright verified `hasTopAch: false`, `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors.
 - **Skills Used:** `ponytail`, `senior-frontend`, `browser-automation-playwright`
+
+### Task 5 — Hide "Coming Soon" Controls & Unconfirmed Statuses
+- **Task & Pass Condition:** Hide all "Coming soon" controls (`DRIVE LINK // COMING SOON`, `LINK SLOT // PENDING`, disabled `[ Open repo · Coming soon ]` / `[ Copy repo link · Coming soon ]` menu items) and unconfirmed `ASURA-01..04` status badges/text until confirmed.
+- **Files Changed:** `src/data/portfolioData.ts`, `src/components/AsuraSystemView.tsx`, `src/components/CardContextMenu.tsx`, `src/index.css`, `DESIGN_LOG.md`
+- **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-CCH5NqWi.js 276.55 kB`). Playwright on `#asura` verified `hasComingSoon: false`, `hasTodoConfirm: false`, `hasUnconfirmedStatus: false`, `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors.
+- **Skills Used:** `ponytail`, `senior-frontend`, `browser-automation-playwright`

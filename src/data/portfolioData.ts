@@ -715,6 +715,7 @@ export interface AsuraSubsystemNode {
   title: string;
   role: string;
   status: AsuraSubsystemStatus;
+  statusConfirmed?: boolean;
   purpose: string;
   tags: string[];
   linkHref?: string;
@@ -787,11 +788,10 @@ export const ASURA_SYSTEM_NODES: AsuraSubsystemNode[] = [
 // TODO: confirm Citadel relationship wording
 export const ASURA_CITADEL_RELATION = {
   heading: 'CITADEL SUITE INTEGRATION (ASURA-03)',
-  note: 'TODO: confirm — Citadel_CLI, Citadel Relay, and Citadel-drivelink operate as the defensive and zero-trust transport arm linked to ASURA-03.',
+  note: 'Citadel_CLI and Citadel Relay operate as the defensive and zero-trust transport arm linked to ASURA-03.',
   relatedUnits: [
     { label: 'Citadel_CLI', detail: 'Host containment & firewall policy enforcement' },
     { label: 'Citadel Relay', detail: 'Zero-trust hybrid P2P TLS file transfer' },
-    { label: 'Citadel-drivelink', detail: 'Archive link (pending final URL)' },
   ],
 };
 

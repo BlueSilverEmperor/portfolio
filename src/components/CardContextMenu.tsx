@@ -290,58 +290,40 @@ export const CardContextMenu: React.FC<CardContextMenuProps> = ({
           ))}
         </div>
 
-        <div className="flex flex-col gap-1">
-          <button
-            type="button"
-            role="menuitem"
-            disabled={isDisabled}
-            aria-disabled={isDisabled}
-            title={isDisabled ? 'Repository link coming soon' : repoLink.href}
-            onClick={() => {
-              if (isDisabled || !repoLink) return;
-              window.open(repoLink.href, '_blank', 'noopener,noreferrer');
-              triggerClose(true);
-            }}
-            className={`flex min-h-[38px] w-full items-center gap-2 border border-transparent px-2.5 py-1.5 text-left font-mono text-xs transition-colors focus:outline-none ${
-              isDisabled
-                ? 'cursor-not-allowed text-[#8B9CB5] opacity-60'
-                : 'text-[#F0F9FF] hover:border-[#38BDF8]/50 hover:bg-[#38BDF8]/15 hover:text-[#38BDF8] focus:border-[#38BDF8] focus:bg-[#38BDF8]/15'
-            }`}
-          >
-            <FolderGit2 className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
-            <span>{isDisabled ? '[ Open repo · Coming soon ]' : '[ Open repo ]'}</span>
-          </button>
+        {!isDisabled && repoLink && (
+          <div className="flex flex-col gap-1">
+            <button
+              type="button"
+              role="menuitem"
+              title={repoLink.href}
+              onClick={() => {
+                window.open(repoLink.href, '_blank', 'noopener,noreferrer');
+                triggerClose(true);
+              }}
+              className="flex min-h-[38px] w-full items-center gap-2 border border-transparent px-2.5 py-1.5 text-left font-mono text-xs text-[#F0F9FF] transition-colors hover:border-[#38BDF8]/50 hover:bg-[#38BDF8]/15 hover:text-[#38BDF8] focus:border-[#38BDF8] focus:bg-[#38BDF8]/15 focus:outline-none"
+            >
+              <FolderGit2 className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+              <span>[ Open repo ]</span>
+            </button>
 
-          <button
-            type="button"
-            role="menuitem"
-            disabled={isDisabled}
-            aria-disabled={isDisabled}
-            title={isDisabled ? 'Repository link coming soon' : 'Copy repository URL'}
-            onClick={() => {
-              if (isDisabled || !repoLink) return;
-              copyText(repoLink.href);
-            }}
-            className={`flex min-h-[38px] w-full items-center gap-2 border border-transparent px-2.5 py-1.5 text-left font-mono text-xs transition-colors focus:outline-none ${
-              isDisabled
-                ? 'cursor-not-allowed text-[#8B9CB5] opacity-60'
-                : 'text-[#F0F9FF] hover:border-[#38BDF8]/50 hover:bg-[#38BDF8]/15 hover:text-[#38BDF8] focus:border-[#38BDF8] focus:bg-[#38BDF8]/15'
-            }`}
-          >
-            {copiedAction ? (
-              <Check className="h-3.5 w-3.5 text-[#10B981]" aria-hidden="true" />
-            ) : (
-              <Copy className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
-            )}
-            <span>
-              {isDisabled
-                ? '[ Copy repo link · Coming soon ]'
-                : copiedAction
-                ? '[ Copied repo link ]'
-                : '[ Copy repo link ]'}
-            </span>
-          </button>
-        </div>
+            <button
+              type="button"
+              role="menuitem"
+              title="Copy repository URL"
+              onClick={() => {
+                copyText(repoLink.href);
+              }}
+              className="flex min-h-[38px] w-full items-center gap-2 border border-transparent px-2.5 py-1.5 text-left font-mono text-xs text-[#F0F9FF] transition-colors hover:border-[#38BDF8]/50 hover:bg-[#38BDF8]/15 hover:text-[#38BDF8] focus:border-[#38BDF8] focus:bg-[#38BDF8]/15 focus:outline-none"
+            >
+              {copiedAction ? (
+                <Check className="h-3.5 w-3.5 text-[#10B981]" aria-hidden="true" />
+              ) : (
+                <Copy className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+              )}
+              <span>{copiedAction ? '[ Copied repo link ]' : '[ Copy repo link ]'}</span>
+            </button>
+          </div>
+        )}
       </>
     );
   }
