@@ -344,3 +344,9 @@
 - **Files Changed:** `src/data/portfolioData.ts`, `src/components/HeroBento.tsx`, `src/components/FooterComms.tsx`, `src/components/TerminalCli.tsx`, `DESIGN_LOG.md`
 - **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-DReax1zK.js 275.88 kB`). Playwright on `/` and `#kernel` verified `hasPhone: false`, `hasPatent: false`, `hasSpectral: true`, `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors.
 - **Skills Used:** `ponytail`, `senior-frontend`, `browser-automation-playwright`
+
+### Task 10 — Lower Emphasis (Collapsible Repository-Only Units)
+- **Task & Pass Condition:** Grouped repository-only / non-live units inside Stage 02 tracks into an accessible collapsible `ADDITIONAL & REPOSITORY-ONLY UNITS (N)` drawer (collapsed by default) while keeping live-deployed and finalist units prominent and preserving all 24 units in `portfolioData.ts`.
+- **Files Changed:** `src/App.tsx`, `DESIGN_LOG.md`
+- **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-CyHBePX4.js 277.13 kB`). Playwright on `#kernel` verified `initialCount: 3`, `expandedCount: 5`, `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors.
+- **Skills Used:** `ponytail`, `senior-frontend`, `browser-automation-playwright`

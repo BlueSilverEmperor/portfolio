@@ -70,6 +70,11 @@ export function App() {
   const [cliOpen, setCliOpen] = useState(false);
   const [cliHintDismissed, setCliHintDismissed] = useState(false);
   const [cliPendingCmd, setCliPendingCmd] = useState<string | null>(null);
+  const [showSupportingUnits, setShowSupportingUnits] = useState(false);
+
+  useEffect(() => {
+    setShowSupportingUnits(false);
+  }, [view]);
   const [contextMenu, setContextMenu] = useState<CardContextMenuState | null>(null);
   const [overviewOpen, setOverviewOpen] = useState(false);
   const [bgPressPos, setBgPressPos] = useState<{ x: number; y: number } | null>(null);
@@ -574,21 +579,70 @@ export function App() {
         <section id="track-units" aria-label="Track Project Units" className="scroll-mt-20">
           {mode === 'asura' ? (
             <AsuraSystemView />
-          ) : (
-            <div className="animate-mode-switch grid grid-cols-1 gap-4 md:grid-cols-2">
-              {projects.map((project, index) => (
-                <ProjectCard
-                  key={project.id}
-                  project={project}
-                  mode={mode}
-                  index={index}
-                  onOpenContextMenu={(target, x, y, opener) =>
-                    setContextMenu({ target, x, y, opener })
-                  }
-                />
-              ))}
-            </div>
-          )}
+          ) : (() => {
+            const primaryProjects = projects.filter(
+              (p) =>
+                p.status === 'FINALIST' ||
+                p.links.some((l) => l.variant === 'primary' && !isPlaceholderHref(l.href))
+            );
+            const supportingProjects = projects.filter(
+              (p) => !primaryProjects.includes(p)
+            );
+            return (
+              <div className="space-y-6">
+                <div className="animate-mode-switch grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {primaryProjects.map((project, index) => (
+                    <ProjectCard
+                      key={project.id}
+                      project={project}
+                      mode={mode}
+                      index={index}
+                      onOpenContextMenu={(target, x, y, opener) =>
+                        setContextMenu({ target, x, y, opener })
+                      }
+                    />
+                  ))}
+                </div>
+
+                {supportingProjects.length > 0 && (
+                  <div className="border border-[var(--border-hud)] bg-[var(--bg-card)]/75 p-4">
+                    <button
+                      type="button"
+                      aria-expanded={showSupportingUnits}
+                      aria-controls="supporting-units-grid"
+                      onClick={() => setShowSupportingUnits((v) => !v)}
+                      className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left font-mono text-xs font-semibold tracking-wider text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
+                    >
+                      <span>
+                        ADDITIONAL &amp; REPOSITORY-ONLY UNITS ({supportingProjects.length})
+                      </span>
+                      <span className="border border-[var(--border-hud)] px-2 py-0.5 text-[10px] text-[var(--accent-primary)]">
+                        {showSupportingUnits ? '[ − HIDE ]' : '[ + SHOW ]'}
+                      </span>
+                    </button>
+                    {showSupportingUnits && (
+                      <div
+                        id="supporting-units-grid"
+                        className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2"
+                      >
+                        {supportingProjects.map((project, index) => (
+                          <ProjectCard
+                            key={project.id}
+                            project={project}
+                            mode={mode}
+                            index={index}
+                            onOpenContextMenu={(target, x, y, opener) =>
+                              setContextMenu({ target, x, y, opener })
+                            }
+                          />
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+            );
+          })()}
         </section>
       </main>
 
