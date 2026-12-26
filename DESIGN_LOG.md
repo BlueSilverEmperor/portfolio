@@ -308,3 +308,9 @@
 - **Files Changed:** `src/data/portfolioData.ts`, `src/components/FeaturedWork.tsx`, `src/App.tsx`, `DESIGN_LOG.md`
 - **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-5w7T90eG.js 276.56 kB`). Playwright verified `cards: 4`, `liveLinks: 8`, `hasIsVisible: true`, `opacity: "1"`, `reducedTransition: "0s"`, `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors.
 - **Skills Used:** `ponytail`, `frontend-design`, `senior-frontend`, `browser-automation-playwright`
+
+### Task 4 — Top Achievements Slot in Dossier
+- **Task & Pass Condition:** Highlight top 1 or 2 achievements in the Operator Dossier when `TOP_ACHIEVEMENT_IDS` is populated; hide cleanly and record in `PORTFOLIO_TODOS` when blank.
+- **Files Changed:** `src/data/portfolioData.ts`, `src/components/HeroBento.tsx`, `DESIGN_LOG.md`
+- **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-DaY4sfm7.js 277.24 kB`). Playwright verified `hasTopAch: false`, `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors.
+- **Skills Used:** `ponytail`, `senior-frontend`, `browser-automation-playwright`

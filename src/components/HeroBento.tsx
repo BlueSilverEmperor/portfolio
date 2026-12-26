@@ -13,13 +13,18 @@ import {
 import {
   AFFILIATIONS,
   getPortfolioCounts,
+  MISSION_LOGS,
   PROFILE,
+  TOP_ACHIEVEMENT_IDS,
 } from '../data/portfolioData';
 import { useCountUp } from '../hooks/useCountUp';
 import { useInView } from '../hooks/useInView';
 import { isPlaceholderHref } from '../utils/links';
 
 const COUNTS = getPortfolioCounts();
+const TOP_ACHIEVEMENTS = MISSION_LOGS.filter((m) =>
+  TOP_ACHIEVEMENT_IDS.includes(m.id)
+).slice(0, 2);
 
 export const HeroBento: React.FC = () => {
   const [copiedField, setCopiedField] = useState<'phone' | 'email' | null>(null);
@@ -185,7 +190,29 @@ export const HeroBento: React.FC = () => {
             </div>
           </div>
 
-          {/* Primary Recruiter Actions */}
+            {/* Primary Recruiter Actions */}
+            {TOP_ACHIEVEMENTS.length > 0 && (
+              <div className="mt-4 border-t border-[var(--border-hud)] pt-3">
+                <p className="font-mono text-[10px] font-semibold tracking-wider text-[var(--text-muted)]">
+                  TOP ACHIEVEMENTS
+                </p>
+                <ul className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {TOP_ACHIEVEMENTS.map((ach) => (
+                    <li
+                      key={ach.id}
+                      className="border border-[var(--border-hud)] bg-[var(--bg-card-elevated)] px-3 py-2"
+                    >
+                      <p className="font-mono text-[10px] font-semibold text-[#10B981]">
+                        {ach.badge}
+                      </p>
+                      <p className="mt-0.5 text-xs font-semibold text-[var(--text-primary)]">
+                        {ach.title}
+                      </p>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )}
           <div className="mt-4 flex flex-wrap items-center gap-2.5 border-t border-[var(--border-hud)] pt-4">
             {!isPlaceholderHref(PROFILE.resumeUrl) && (
               <a

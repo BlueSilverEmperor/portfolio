@@ -641,6 +641,8 @@ export const AFFILIATIONS: AffiliationItem[] = [
   },
 ];
 
+export const TOP_ACHIEVEMENT_IDS: string[] = [];
+
 export const MISSION_LOGS: MissionLogItem[] = [
   {
     id: 'srfp-2027',
@@ -864,6 +866,7 @@ export const PORTFOLIO_TODOS: string[] = [
   'Supply final hosted Resume PDF URL in PROFILE.resumeUrl (currently "#resume-slot").',
   'Supply one-line intro (who you are, what you build, role you want) in PROFILE.oneLineIntro.',
   'Supply verified real results/metrics for Spectral-Aegis, Dayflow HRMS, and VoltVigil in FEATURED_PROJECTS.',
+  'Confirm top 1 or 2 achievements in TOP_ACHIEVEMENT_IDS to highlight in the Operator Dossier.',
   'Supply final Citadel-drivelink URL in PROJECTS_BY_FLAVOR.cybersec (currently "https://drive.google.com/").',
   'Confirm true subsystem statuses (BUILT / IN PROGRESS / PLANNED) and Citadel relationship copy for ASURA-01..04.',
   'Supply optional live/demo URLs or media (screenshot/loop) for units currently linking only to GitHub.',
