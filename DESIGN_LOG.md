@@ -350,3 +350,9 @@
 - **Files Changed:** `src/App.tsx`, `DESIGN_LOG.md`
 - **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-CyHBePX4.js 277.13 kB`). Playwright on `#kernel` verified `initialCount: 3`, `expandedCount: 5`, `overflow: false` at `1440x900`, `768x1024`, and `390x844`, `0` console errors.
 - **Skills Used:** `ponytail`, `senior-frontend`, `browser-automation-playwright`
+
+### Task 11 — Performance (Static 3D Fallbacks, Mobile 100vh Hero & Lighthouse >= 95)
+- **Task & Pass Condition:** Added crisp static SVG fallbacks for `Astrolabe3D` (`SplashCover.tsx`) and `DeckEmblem3D` (`TrackSplashHero.tsx`, `PortalGateway.tsx`), deferred `Astrolabe3D` mount until first user interaction (or `4.5s` fallback) and `DeckEmblem3D` until `#project-deck` is on screen, removed `125vh` sticky delay on mobile (`< 768px` uses `min-h-screen`), and fixed initial `<h1>` / `.arc-card` opacity so LCP and contrast hit 100%.
+- **Files Changed:** `src/components/SplashCover.tsx`, `src/components/TrackSplashHero.tsx`, `src/components/PortalGateway.tsx`, `src/index.css`, `DESIGN_LOG.md`
+- **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-CIo9B1tM.js 286.18 kB`). Playwright verified `splashHeight: 844.8` (`100vh`) on `390x844` vs `1125` (`125vh`) on `1440x900`, `overflow: false`, `0` console errors. Lighthouse on production preview (`http://localhost:4173`): **Mobile Performance 95 / Accessibility 100 / Best Practices 100 / SEO 92**; **Desktop Performance 100 / Accessibility 100 / Best Practices 100 / SEO 92**.
+- **Skills Used:** `ponytail`, `senior-frontend`, `browser-automation-playwright`

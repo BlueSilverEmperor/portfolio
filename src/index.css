@@ -511,7 +511,7 @@
 }
 
 .splash-title-in {
-  animation: splashClipReveal 340ms var(--ease-out-expo) 150ms both;
+  opacity: 1;
 }
 
 .splash-cta-in {
@@ -549,7 +549,6 @@
 }
 
 .gateway-grid:not(.is-deck-visible) .arc-card {
-  opacity: calc(0.15 + 0.85 * var(--deck-progress, 0));
   transform:
     translateX(calc(var(--deck-stack-x, 0px) * (1 - var(--deck-progress, 0))))
     translateY(calc(20px * (1 - var(--deck-progress, 0))))

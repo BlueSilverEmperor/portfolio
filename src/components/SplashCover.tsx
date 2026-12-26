@@ -10,6 +10,33 @@ const COUNTS = getPortfolioCounts();
 export const SplashCover: React.FC = () => {
   const sectionRef = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
+  const [mount3D, setMount3D] = useState(false);
+
+  useEffect(() => {
+    let activated = false;
+    const activate = () => {
+      if (activated) return;
+      activated = true;
+      setMount3D(true);
+    };
+    const events: Array<keyof WindowEventMap> = [
+      'pointerdown',
+      'pointermove',
+      'keydown',
+      'scroll',
+      'touchstart',
+    ];
+    for (const ev of events) {
+      window.addEventListener(ev, activate, { once: true, passive: true });
+    }
+    const timer = window.setTimeout(activate, 4500);
+    return () => {
+      window.clearTimeout(timer);
+      for (const ev of events) {
+        window.removeEventListener(ev, activate);
+      }
+    };
+  }, []);
 
   useEffect(() => {
     const prefersReduced =
@@ -121,10 +148,10 @@ export const SplashCover: React.FC = () => {
       ref={sectionRef}
       id="splash"
       aria-label="Minimalist Mecha-HUD Splash"
-      className="relative flex min-h-[125vh] flex-col border-b border-[#1E3A5F]/70"
+      className="relative flex min-h-screen flex-col border-b border-[#1E3A5F]/70 md:min-h-[125vh]"
     >
       <div
-        className="sticky top-0 flex h-screen flex-col items-center justify-center overflow-hidden py-10"
+        className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden py-10 md:sticky md:top-0 md:h-screen"
         style={{
           backgroundImage:
             'linear-gradient(to right, rgba(56, 189, 248, 0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(56, 189, 248, 0.045) 1px, transparent 1px)',
@@ -312,13 +339,51 @@ export const SplashCover: React.FC = () => {
 
               {/* Blender 3D Model Renderer */}
               <div className="relative z-10 h-full w-full">
-                <Suspense fallback={null}>
-                  <Astrolabe3D
-                    outerRotateDeg={outerRotate}
-                    innerRotateDeg={innerRotate}
-                    coreScale={coreScale}
-                  />
-                </Suspense>
+                {mount3D ? (
+                  <Suspense
+                    fallback={
+                      <svg
+                        viewBox="0 0 240 240"
+                        className="h-full w-full p-6 opacity-85"
+                        fill="none"
+                        aria-hidden="true"
+                      >
+                        <circle cx="120" cy="120" r="96" stroke="#38BDF8" strokeOpacity="0.45" strokeWidth="2" />
+                        <circle cx="120" cy="120" r="70" stroke="#94A3B8" strokeOpacity="0.55" strokeWidth="1.5" />
+                        <polygon
+                          points="120,28 134,106 212,120 134,134 120,212 106,134 28,120 106,106"
+                          fill="#818CF8"
+                          fillOpacity="0.25"
+                          stroke="#38BDF8"
+                          strokeWidth="1.5"
+                        />
+                      </svg>
+                    }
+                  >
+                    <Astrolabe3D
+                      outerRotateDeg={outerRotate}
+                      innerRotateDeg={innerRotate}
+                      coreScale={coreScale}
+                    />
+                  </Suspense>
+                ) : (
+                  <svg
+                    viewBox="0 0 240 240"
+                    className="h-full w-full p-6 opacity-85"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <circle cx="120" cy="120" r="96" stroke="#38BDF8" strokeOpacity="0.45" strokeWidth="2" />
+                    <circle cx="120" cy="120" r="70" stroke="#94A3B8" strokeOpacity="0.55" strokeWidth="1.5" />
+                    <polygon
+                      points="120,28 134,106 212,120 134,134 120,212 106,134 28,120 106,106"
+                      fill="#818CF8"
+                      fillOpacity="0.25"
+                      stroke="#38BDF8"
+                      strokeWidth="1.5"
+                    />
+                  </svg>
+                )}
               </div>
             </div>
           </div>

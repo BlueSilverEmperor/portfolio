@@ -1,6 +1,7 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { FlavorMode } from '../data/portfolioData';
 import { ContextMenuTarget } from './CardContextMenu';
+import { PortalCardArt } from './PortalCardArt';
 
 const DeckEmblem3D = lazy(() => import('./DeckEmblem3D'));
 
@@ -461,16 +462,13 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
 
                 {/* Centered Blender 3D Emblem */}
                 <div className="deck-card-emblem relative z-10 my-auto aspect-square w-[84%]">
-                  <Suspense
-                    fallback={
-                      <div
-                        className="h-full w-full rounded-full border border-dashed opacity-30"
-                        style={{ borderColor: card.accentColor }}
-                      />
-                    }
-                  >
-                    <DeckEmblem3D modelUrl={card.modelUrl} accentColor={card.accentColor} />
-                  </Suspense>
+                  {isDeckOnScreen ? (
+                    <Suspense fallback={<PortalCardArt variant={card.mode} />}>
+                      <DeckEmblem3D modelUrl={card.modelUrl} accentColor={card.accentColor} />
+                    </Suspense>
+                  ) : (
+                    <PortalCardArt variant={card.mode} />
+                  )}
                 </div>
 
                 {/* Clean Centered Bottom Track Title */}
