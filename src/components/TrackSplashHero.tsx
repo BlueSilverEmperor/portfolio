@@ -52,6 +52,11 @@ export const TrackSplashHero: React.FC<TrackSplashHeroProps> = ({ mode, meta }) 
 
   const sectionRef = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
+  const [webglReady, setWebglReady] = useState(false);
+
+  useEffect(() => {
+    setWebglReady(false);
+  }, [mode]);
 
   useEffect(() => {
     setProgress(0);
@@ -224,7 +229,8 @@ export const TrackSplashHero: React.FC<TrackSplashHeroProps> = ({ mode, meta }) 
 
             <h1
               id="units-heading"
-              className={`splash-title-in mt-3 font-display text-[clamp(2.5rem,6vw,4.75rem)] font-bold uppercase leading-[0.94] tracking-[0.04em] text-[#F0F9FF] ${wcClass}`}
+              tabIndex={-1}
+              className={`splash-title-in mt-3 font-display text-[clamp(2.5rem,6vw,4.75rem)] font-bold uppercase leading-[0.94] tracking-[0.04em] text-[#F0F9FF] focus:outline-none ${wcClass}`}
               style={{
                 transform: `translateY(${titleY.toFixed(1)}px)`,
                 opacity: contentOpacity,
@@ -331,14 +337,23 @@ export const TrackSplashHero: React.FC<TrackSplashHeroProps> = ({ mode, meta }) 
                 </g>
               </svg>
 
-              <div className="relative z-10 h-full w-full scale-[0.82]">
-                <Suspense fallback={<PortalCardArt variant={mode} />}>
+              <div
+                className="relative z-10 h-full w-full scale-[0.82]"
+                style={{ viewTransitionName: 'active-track-emblem' }}
+              >
+                {!webglReady && (
+                  <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                    <PortalCardArt variant={mode} />
+                  </div>
+                )}
+                <Suspense fallback={null}>
                   <DeckEmblem3D
                     modelUrl={modelUrl}
                     accentColor={cfg.accentHex}
                     outerRotateDeg={outerRotate}
                     innerRotateDeg={innerRotate}
                     coreScale={coreScale}
+                    onLoaded={() => setWebglReady(true)}
                   />
                 </Suspense>
               </div>

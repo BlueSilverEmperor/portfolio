@@ -1048,6 +1048,11 @@
   .mc-from-right {
     animation: none !important;
   }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
   .stage-shell,
   .stage-shell.stage-exiting,
   .stage-stage2-exiting {
@@ -1154,4 +1159,26 @@
     transform: translate(-50%, -50%) scale(1);
     opacity: 0.95;
   }
+}
+
+/* Connected Command Deck View Transitions */
+::view-transition-group(active-track-emblem) {
+  animation-duration: var(--dur-boot);
+  animation-timing-function: var(--ease-out-expo);
+  z-index: 60;
+}
+
+::view-transition-old(active-track-emblem),
+::view-transition-new(active-track-emblem) {
+  animation-duration: var(--dur-boot);
+  animation-timing-function: var(--ease-out-expo);
+  height: 100%;
+  width: 100%;
+  object-fit: contain;
+}
+
+.vt-deck-to-track::view-transition-old(root),
+.vt-deck-to-track::view-transition-new(root) {
+  animation-duration: 240ms;
+  animation-timing-function: var(--ease-out-expo);
 }

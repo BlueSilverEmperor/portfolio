@@ -16,7 +16,12 @@ import { TopHudBar } from './components/TopHudBar';
 import { TrackSplashHero } from './components/TrackSplashHero';
 import { FLAVOR_META, FlavorMode, PROFILE, PROJECTS_BY_FLAVOR } from './data/portfolioData';
 import { isPlaceholderHref } from './utils/links';
-import { runViewTransition, ViewTransitionOptions } from './utils/viewTransition';
+import {
+  prefersReducedMotion,
+  runViewTransition,
+  supportsViewTransitions,
+  ViewTransitionOptions,
+} from './utils/viewTransition';
 
 const LogoWatermark3D = lazy(() => import('./components/LogoWatermark3D'));
 const PortalGateway = lazy(() => import('./components/PortalGateway'));
@@ -167,6 +172,7 @@ export function App() {
   const bgPressTimerRef = useRef<number | null>(null);
   const bgPressStartRef = useRef<{ x: number; y: number } | null>(null);
   const [lockingMode, setLockingMode] = useState<FlavorMode | null>(null);
+  const [activeEmblemMode, setActiveEmblemMode] = useState<FlavorMode | null>(null);
   const [exitingStage2, setExitingStage2] = useState(false);
   const [activeSection, setActiveSection] = useState<LandingSection>('splash');
   const [isScrolled, setIsScrolled] = useState(false);
@@ -214,10 +220,35 @@ export function App() {
 
   const handleSelectWithLockOn = useCallback(
     (mode: FlavorMode) => {
-      const reduced =
-        typeof window !== 'undefined' &&
-        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-      if (reduced || lockingMode) {
+      if (prefersReducedMotion()) {
+        setActiveEmblemMode(mode);
+        navigateView(mode, {
+          transition: {
+            afterUpdate: () =>
+              document.getElementById('units-heading')?.focus({ preventScroll: true }),
+          },
+        });
+        return;
+      }
+
+      if (supportsViewTransitions()) {
+        const deckEl = document.querySelector<HTMLElement>(`[data-deck-emblem="${mode}"]`);
+        if (deckEl) {
+          deckEl.style.viewTransitionName = 'active-track-emblem';
+        }
+        setActiveEmblemMode(mode);
+        navigateView(mode, {
+          transition: {
+            classNames: ['vt-deck-to-track'],
+            afterUpdate: () => {
+              document.getElementById('units-heading')?.focus({ preventScroll: true });
+            },
+          },
+        });
+        return;
+      }
+
+      if (lockingMode) {
         navigateView(mode);
         return;
       }
@@ -639,6 +670,7 @@ export function App() {
                     <PortalGateway
                       onSelectProtocol={handleSelectWithLockOn}
                       lockingMode={lockingMode}
+                      activeEmblemMode={activeEmblemMode}
                       onOpenContextMenu={(target, x, y, opener) =>
                         setContextMenu({ target, x, y, opener })
                       }

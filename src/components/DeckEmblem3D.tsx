@@ -8,6 +8,7 @@ interface DeckEmblem3DProps {
   outerRotateDeg?: number;
   innerRotateDeg?: number;
   coreScale?: number;
+  onLoaded?: () => void;
 }
 
 const OUTER_PREFIXES = ['Outer', 'Armor_', 'Rivet_', 'CardSplit_', 'Clamp', 'Tick_'];
@@ -36,10 +37,13 @@ export const DeckEmblem3D: React.FC<DeckEmblem3DProps> = ({
   outerRotateDeg = 0,
   innerRotateDeg = 0,
   coreScale = 1,
+  onLoaded,
 }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const scrollStateRef = useRef({ outerRotateDeg, innerRotateDeg, coreScale });
   scrollStateRef.current = { outerRotateDeg, innerRotateDeg, coreScale };
+  const onLoadedRef = useRef(onLoaded);
+  onLoadedRef.current = onLoaded;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -126,6 +130,7 @@ export const DeckEmblem3D: React.FC<DeckEmblem3DProps> = ({
         holder.add(outerLayer, innerLayer, coreLayer);
         root.add(holder);
         renderer?.render(scene, camera);
+        onLoadedRef.current?.();
         if (!reducedMotion && !document.hidden && isVisible) {
           startLoop();
         }

@@ -1,12 +1,14 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { FlavorMode } from '../data/portfolioData';
 import { ContextMenuTarget } from './CardContextMenu';
+import { PortalCardArt } from './PortalCardArt';
 
 const DeckCard3D = lazy(() => import('./DeckCard3D'));
 
 interface PortalGatewayProps {
   onSelectProtocol: (mode: FlavorMode) => void;
   lockingMode?: FlavorMode | null;
+  activeEmblemMode?: FlavorMode | null;
   onOpenContextMenu?: (
     target: ContextMenuTarget,
     x: number,
@@ -90,6 +92,7 @@ const DECK_GEOMETRY = [
 export const PortalGateway: React.FC<PortalGatewayProps> = ({
   onSelectProtocol,
   lockingMode = null,
+  activeEmblemMode = null,
   onOpenContextMenu,
 }) => {
   const deckRef = useRef<HTMLElement>(null);
@@ -436,9 +439,24 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
                 />
 
                 {/* Unified 3D Card Border + Emblem (single WebGL context per card) */}
-                <Suspense fallback={null}>
-                  <DeckCard3D mode={card.mode} accentColor={card.accentColor} />
-                </Suspense>
+                <div
+                  data-deck-emblem={card.mode}
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    viewTransitionName:
+                      activeEmblemMode === card.mode ? 'active-track-emblem' : undefined,
+                  }}
+                >
+                  <Suspense
+                    fallback={
+                      <div className="flex h-full w-full items-center justify-center p-6">
+                        <PortalCardArt variant={card.mode} />
+                      </div>
+                    }
+                  >
+                    <DeckCard3D mode={card.mode} accentColor={card.accentColor} />
+                  </Suspense>
+                </div>
 
                 {/* Clean Centered Bottom Track Title */}
                 <h3 className="relative z-20 text-center font-display text-[10px] font-bold leading-tight tracking-[0.08em] text-[#F0F9FF] sm:text-[11px] lg:text-xs">

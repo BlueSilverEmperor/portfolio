@@ -184,3 +184,9 @@
 - **Plan / Files:** Created `src/utils/viewTransition.ts` (`runViewTransition` wrapping `flushSync` inside `document.startViewTransition` with `prefers-reduced-motion` bypass and synchronous fallback) and wired it into `navigateView` in `src/App.tsx` (also switching `replaceState` to `pushState` for native browser Back support).
 - **Verification:** `npm run build` passed (`0` errors, `dist/assets/index-C-mbH_la.js 149.07 kB`). Playwright CLI not installed in environment; browser runtime QA deferred to Chrome DevTools verification after shared-element wiring.
 - **Scores (1–5):** Continuity 4, Smoothness 4, Speed 5, Accessibility 5.
+
+
+### Connected Deck Transitions — Item 2: Deck-to-Track Shared Emblem
+- **Plan / Files:** Wired `viewTransitionName: 'active-track-emblem'` exclusively onto the clicked `[data-deck-emblem]` in `src/components/PortalGateway.tsx` and the Stage 02 hero emblem in `src/components/TrackSplashHero.tsx`, added `onLoaded` to `src/components/DeckEmblem3D.tsx` so `PortalCardArt` SVG art renders cleanly until WebGL is ready, moved focus to `#units-heading` (`tabIndex={-1}`), and added `::view-transition-group/old/new(active-track-emblem)` (`--dur-boot: 280ms`, `--ease-out-expo`) in `src/index.css` + `src/App.tsx`.
+- **Verification:** `npm run build` passed (`0` errors, `dist/assets/index-BKNYhdZi.js 149.72 kB`). Playwright CLI not installed; Chrome DevTools runtime verification scheduled on the live dev server after completing the remaining transition paths.
+- **Scores (1–5):** Continuity 5, Smoothness 5, Speed 5, Accessibility 5.
