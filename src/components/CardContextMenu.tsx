@@ -34,6 +34,8 @@ export const CardContextMenu: React.FC<CardContextMenuProps> = ({
   onViewInCli,
 }) => {
   const menuRef = useRef<HTMLDivElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const closingRef = useRef(false);
   const [closing, setClosing] = useState(false);
   const [copiedAction, setCopiedAction] = useState(false);
   const [coords, setCoords] = useState<{ left: number; top: number; origin: string }>({
@@ -44,21 +46,26 @@ export const CardContextMenu: React.FC<CardContextMenuProps> = ({
 
   const triggerClose = React.useCallback(
     (restoreFocus = true) => {
+      if (closingRef.current) return;
       const reduced =
         typeof window !== 'undefined' &&
         window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       const opener = menu?.opener;
       if (reduced) {
+        closingRef.current = false;
         onClose();
         if (restoreFocus) opener?.focus();
         return;
       }
+      closingRef.current = true;
       setClosing(true);
-      window.setTimeout(() => {
+      closeTimerRef.current = window.setTimeout(() => {
+        closeTimerRef.current = null;
+        closingRef.current = false;
         setClosing(false);
         onClose();
         if (restoreFocus) opener?.focus();
-      }, 100);
+      }, 90);
     },
     [menu, onClose]
   );
@@ -76,6 +83,11 @@ export const CardContextMenu: React.FC<CardContextMenuProps> = ({
 
   useEffect(() => {
     if (!menu) return;
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    closingRef.current = false;
     setClosing(false);
     setCopiedAction(false);
 

@@ -67,9 +67,11 @@ export const TerminalCli: React.FC<TerminalCliProps> = ({
   const nextIdRef = useRef(2);
 
   const closeTimerRef = useRef<number | null>(null);
+  const closingRef = useRef(false);
 
   const requestClose = useCallback(
     (after?: () => void) => {
+      if (closingRef.current && !after) return;
       if (closeTimerRef.current) {
         window.clearTimeout(closeTimerRef.current);
         closeTimerRef.current = null;
@@ -78,13 +80,16 @@ export const TerminalCli: React.FC<TerminalCliProps> = ({
         typeof window !== 'undefined' &&
         window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       if (reduced) {
+        closingRef.current = false;
         onClose();
         after?.();
         return;
       }
+      closingRef.current = true;
       setClosing(true);
       closeTimerRef.current = window.setTimeout(() => {
         closeTimerRef.current = null;
+        closingRef.current = false;
         setClosing(false);
         onClose();
         after?.();
@@ -99,6 +104,7 @@ export const TerminalCli: React.FC<TerminalCliProps> = ({
         window.clearTimeout(closeTimerRef.current);
         closeTimerRef.current = null;
       }
+      closingRef.current = false;
       setClosing(false);
       setTimeout(() => inputRef.current?.focus(), 20);
     }

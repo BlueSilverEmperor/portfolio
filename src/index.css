@@ -759,7 +759,7 @@
 }
 
 .cli-panel-close {
-  animation: cliClose 160ms var(--ease-out-expo) both;
+  animation: cliClose 130ms var(--ease-out-expo) both;
 }
 
 .cli-caret {
@@ -853,7 +853,7 @@
 }
 
 .ctx-menu-close {
-  animation: ctxMenuClose 100ms var(--ease-out-expo) both;
+  animation: ctxMenuClose 90ms var(--ease-out-expo) both;
 }
 
 .fine-pointer-only {
@@ -938,7 +938,7 @@
 }
 
 .mc-backdrop-close {
-  animation: mcBackdropOut 240ms var(--ease-macos) both;
+  animation: mcBackdropOut 190ms var(--ease-macos) both;
 }
 
 .mc-from-top {
@@ -958,19 +958,19 @@
 }
 
 .mc-backdrop-close .mc-from-top {
-  animation: mcSlideTop 220ms var(--ease-macos) reverse both;
+  animation: mcSlideTop 180ms var(--ease-macos) reverse both;
 }
 
 .mc-backdrop-close .mc-from-bottom {
-  animation: mcSlideBottom 220ms var(--ease-macos) reverse both;
+  animation: mcSlideBottom 180ms var(--ease-macos) reverse both;
 }
 
 .mc-backdrop-close .mc-from-left {
-  animation: mcSlideLeft 220ms var(--ease-macos) reverse both;
+  animation: mcSlideLeft 180ms var(--ease-macos) reverse both;
 }
 
 .mc-backdrop-close .mc-from-right {
-  animation: mcSlideRight 220ms var(--ease-macos) reverse both;
+  animation: mcSlideRight 180ms var(--ease-macos) reverse both;
 }
 
 .mc-space-card {

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Cpu, Globe, Layers, Orbit, Shield, Terminal, User, X } from 'lucide-react';
 import {
   FLAVOR_META,
@@ -27,29 +27,45 @@ export const MissionControlOverlay: React.FC<MissionControlOverlayProps> = ({
   onOpenCli,
 }) => {
   const [closing, setClosing] = useState(false);
+  const closeTimerRef = useRef<number | null>(null);
+  const closingRef = useRef(false);
 
   const requestClose = useCallback(
     (after?: () => void) => {
+      if (closingRef.current && !after) return;
+      if (closeTimerRef.current) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
       const reduced =
         typeof window !== 'undefined' &&
         window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
       if (reduced) {
+        closingRef.current = false;
         onClose();
         after?.();
         return;
       }
+      closingRef.current = true;
       setClosing(true);
-      window.setTimeout(() => {
+      closeTimerRef.current = window.setTimeout(() => {
+        closeTimerRef.current = null;
+        closingRef.current = false;
         setClosing(false);
         onClose();
         after?.();
-      }, 220);
+      }, 190);
     },
     [onClose]
   );
 
   useEffect(() => {
     if (!isOpen) return;
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    closingRef.current = false;
     setClosing(false);
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
@@ -58,7 +74,13 @@ export const MissionControlOverlay: React.FC<MissionControlOverlayProps> = ({
       }
     };
     window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
+    return () => {
+      window.removeEventListener('keydown', onKeyDown);
+      if (closeTimerRef.current) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+    };
   }, [isOpen, requestClose]);
 
   if (!isOpen && !closing) return null;

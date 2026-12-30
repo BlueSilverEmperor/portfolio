@@ -214,3 +214,9 @@
 - **Plan / Files:** Updated `src/components/TerminalCli.tsx` (`requestClose(after)` with `closeTimerRef`, `130ms` exit before invoking `onNavigate`) and `src/App.tsx` (`handleNavigateFromCli`) so `open <track|home>` closes the CLI cleanly first and then runs the shared View Transition helper (`handleSelectWithLockOn`, `navigateView`, or `handleReturnToDeck`).
 - **Verification:** `npm run build` passed (`0` errors, `dist/assets/index-BqTjMod_.js 152.10 kB`).
 - **Scores (1–5):** Continuity 5, Smoothness 5, Speed 5, Accessibility 5.
+
+
+### Connected Deck Transitions — Item 7: Faster & Interruptible Overlay Exits
+- **Plan / Files:** Added `closeTimerRef` + `closingRef` cancellation/re-open safety and shortened exit durations below entry durations across `src/components/TerminalCli.tsx` (`220ms` open / `130ms` close), `src/components/CardContextMenu.tsx` (`140ms` open / `90ms` close), `src/components/MissionControlOverlay.tsx` (`380ms` open / `190ms` close), and `src/index.css`.
+- **Verification:** `npm run build` passed (`0` errors, `dist/assets/index-DoCFLlcd.js 152.69 kB`).
+- **Scores (1–5):** Continuity 5, Smoothness 5, Speed 5, Accessibility 5.
