@@ -359,6 +359,20 @@ export function App() {
     [exitingStage2, navigateView]
   );
 
+  const handleNavigateFromCli = useCallback(
+    (next: PortalView) => {
+      if (next === viewRef.current) return;
+      if (next === 'gateway') {
+        handleReturnToDeck();
+      } else if (viewRef.current === 'gateway') {
+        handleSelectWithLockOn(next);
+      } else {
+        navigateView(next);
+      }
+    },
+    [handleReturnToDeck, handleSelectWithLockOn, navigateView]
+  );
+
   useEffect(() => {
     document.documentElement.setAttribute('data-flavor', view);
   }, [view]);
@@ -815,7 +829,7 @@ export function App() {
             isOpen={cliOpen}
             onClose={() => setCliOpen(false)}
             currentView={view}
-            onNavigate={navigateView}
+            onNavigate={handleNavigateFromCli}
             pendingCommand={cliPendingCmd}
             onConsumePendingCommand={() => setCliPendingCmd(null)}
           />
@@ -952,7 +966,7 @@ export function App() {
           isOpen={cliOpen}
           onClose={() => setCliOpen(false)}
           currentView={view}
-          onNavigate={navigateView}
+          onNavigate={handleNavigateFromCli}
           pendingCommand={cliPendingCmd}
           onConsumePendingCommand={() => setCliPendingCmd(null)}
         />

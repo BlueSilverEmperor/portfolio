@@ -208,3 +208,9 @@
 - **Plan / Files:** Created `src/utils/preloadTracks.ts` (`preloadStage2Chunks`, `preloadGatewayChunk`, `preloadTrackAssets`) and wired `onMouseEnter`/`onFocus` preloading onto `PortalGateway.tsx` cards, `TopHudBar.tsx` track tabs + back button, and Stage 02 mount in `src/App.tsx` so View Transition snapshots never catch `<Suspense>` fallback blank frames.
 - **Verification:** `npm run build` passed (`0` errors, `dist/assets/index-Cyyn1kHQ.js 151.69 kB`, `dist/assets/PortalGateway-CVdOhK0W.js 9.99 kB`).
 - **Scores (1–5):** Continuity 5, Smoothness 5, Speed 5, Accessibility 5.
+
+
+### Connected Deck Transitions — Item 6: CLI `open <track>` Unified Transition
+- **Plan / Files:** Updated `src/components/TerminalCli.tsx` (`requestClose(after)` with `closeTimerRef`, `130ms` exit before invoking `onNavigate`) and `src/App.tsx` (`handleNavigateFromCli`) so `open <track|home>` closes the CLI cleanly first and then runs the shared View Transition helper (`handleSelectWithLockOn`, `navigateView`, or `handleReturnToDeck`).
+- **Verification:** `npm run build` passed (`0` errors, `dist/assets/index-BqTjMod_.js 152.10 kB`).
+- **Scores (1–5):** Continuity 5, Smoothness 5, Speed 5, Accessibility 5.

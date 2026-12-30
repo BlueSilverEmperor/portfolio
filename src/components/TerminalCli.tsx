@@ -66,26 +66,48 @@ export const TerminalCli: React.FC<TerminalCliProps> = ({
   const scrollRef = useRef<HTMLDivElement>(null);
   const nextIdRef = useRef(2);
 
-  const requestClose = useCallback(() => {
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      onClose();
-      return;
-    }
-    setClosing(true);
-    window.setTimeout(() => {
-      setClosing(false);
-      onClose();
-    }, 150);
-  }, [onClose]);
+  const closeTimerRef = useRef<number | null>(null);
+
+  const requestClose = useCallback(
+    (after?: () => void) => {
+      if (closeTimerRef.current) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+      const reduced =
+        typeof window !== 'undefined' &&
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      if (reduced) {
+        onClose();
+        after?.();
+        return;
+      }
+      setClosing(true);
+      closeTimerRef.current = window.setTimeout(() => {
+        closeTimerRef.current = null;
+        setClosing(false);
+        onClose();
+        after?.();
+      }, 130);
+    },
+    [onClose]
+  );
 
   useEffect(() => {
     if (isOpen) {
+      if (closeTimerRef.current) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
       setClosing(false);
       setTimeout(() => inputRef.current?.focus(), 20);
     }
+    return () => {
+      if (closeTimerRef.current) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+    };
   }, [isOpen]);
 
   // Skippable typewriter queue
@@ -205,11 +227,15 @@ export const TerminalCli: React.FC<TerminalCliProps> = ({
     } else if (cmd === 'open' || cmd === 'cd') {
       if (!arg || arg === 'home' || arg === 'gateway' || arg === '~' || arg === '/') {
         out.push({ kind: 'accent', text: 'Returning to Operator & 5-Card Deck (/)...' });
-        onNavigate('gateway');
+        appendLines(out);
+        requestClose(() => onNavigate('gateway'));
+        return;
       } else if (TRACK_ORDER.includes(arg as FlavorMode)) {
         const target = arg as FlavorMode;
         out.push({ kind: 'accent', text: `Booting ${FLAVOR_META[target].code}...` });
-        onNavigate(target);
+        appendLines(out);
+        requestClose(() => onNavigate(target));
+        return;
       } else {
         out.push({
           kind: 'err',
@@ -314,7 +340,7 @@ export const TerminalCli: React.FC<TerminalCliProps> = ({
       aria-modal="true"
       aria-label="Tactical Portfolio CLI"
       className="fixed inset-0 z-50 flex items-center justify-center bg-[#02050B]/80 p-4 backdrop-blur-sm"
-      onClick={requestClose}
+      onClick={() => requestClose()}
     >
       <div
         className={`hud-surface-chamfer flex h-[460px] w-full max-w-3xl flex-col overflow-hidden border border-white/[0.12] bg-[#050912]/95 shadow-[0_24px_70px_-15px_rgba(56,189,248,0.28)] ${
@@ -336,7 +362,7 @@ export const TerminalCli: React.FC<TerminalCliProps> = ({
           </div>
           <button
             type="button"
-            onClick={requestClose}
+            onClick={() => requestClose()}
             aria-label="Close CLI"
             className="inline-flex h-8 w-8 items-center justify-center border border-[#1E3A5F] bg-[#050912] text-slate-300 transition-colors hover:border-[#F43F5E] hover:text-[#F43F5E] active:scale-[0.97]"
           >
