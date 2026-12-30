@@ -94,7 +94,7 @@ export const AsuraSystemView: React.FC = () => {
     <div
       ref={containerRef}
       data-inview={isInView ? 'true' : 'false'}
-      className={`space-y-4 animate-mode-switch ${isInView ? '' : 'asura-paused'}`}
+      className={`space-y-4 ${isInView ? '' : 'asura-paused'}`}
     >
       {/* Inline-SVG System Topology Diagram */}
       <div className="hud-card hud-reticle hud-surface-chamfer p-4 sm:p-6">
@@ -111,7 +111,7 @@ export const AsuraSystemView: React.FC = () => {
           <svg
             viewBox="0 0 720 340"
             className="mx-auto h-auto w-full min-w-[320px] max-w-3xl"
-            role="img"
+            role="group"
             aria-label="Asura Systems 4-node subsystem architecture diagram"
           >
             {/* Connection Lines & Data-Flow Packets */}

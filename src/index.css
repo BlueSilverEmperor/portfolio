@@ -6,7 +6,6 @@
 [data-flavor='gateway'] {
   /* Motion Tokens */
   --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
   --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
   --dur-card: 200ms;
   --dur-hover: 230ms;
