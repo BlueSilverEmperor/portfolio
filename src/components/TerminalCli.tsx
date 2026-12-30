@@ -99,22 +99,30 @@ export const TerminalCli: React.FC<TerminalCliProps> = ({
   );
 
   useEffect(() => {
-    if (isOpen) {
-      if (closeTimerRef.current) {
-        window.clearTimeout(closeTimerRef.current);
-        closeTimerRef.current = null;
-      }
-      closingRef.current = false;
-      setClosing(false);
-      setTimeout(() => inputRef.current?.focus(), 20);
+    if (!isOpen) return;
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
     }
+    closingRef.current = false;
+    setClosing(false);
+    setTimeout(() => inputRef.current?.focus(), 20);
+    const onGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        e.stopPropagation();
+        requestClose();
+      }
+    };
+    window.addEventListener('keydown', onGlobalKeyDown, true);
     return () => {
+      window.removeEventListener('keydown', onGlobalKeyDown, true);
       if (closeTimerRef.current) {
         window.clearTimeout(closeTimerRef.current);
         closeTimerRef.current = null;
       }
     };
-  }, [isOpen]);
+  }, [isOpen, requestClose]);
 
   // Skippable typewriter queue
   useEffect(() => {
@@ -300,6 +308,7 @@ export const TerminalCli: React.FC<TerminalCliProps> = ({
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
     if (e.key === 'Escape') {
       e.preventDefault();
+      e.stopPropagation();
       requestClose();
     } else if (e.key === 'Enter') {
       e.preventDefault();

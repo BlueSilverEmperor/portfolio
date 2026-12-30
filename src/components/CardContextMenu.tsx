@@ -101,6 +101,7 @@ export const CardContextMenu: React.FC<CardContextMenuProps> = ({
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         e.preventDefault();
+        e.stopPropagation();
         triggerClose(true);
         return;
       }

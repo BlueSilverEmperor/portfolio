@@ -423,9 +423,10 @@ export function App() {
       }
 
       if (e.key === 'Escape') {
-        if (cliOpen) {
-          setCliOpen(false);
-        } else if (view !== 'gateway') {
+        if (cliOpen || contextMenu || overviewOpen) {
+          return;
+        }
+        if (view !== 'gateway') {
           handleReturnToDeck();
         }
         return;
