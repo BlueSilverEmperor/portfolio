@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Cpu, FileText, Flame, Globe, Orbit, Shield, Terminal } from 'lucide-react';
+import { ArrowLeft, Cpu, FileText, Flame, Globe, Orbit, Scan, Shield, Terminal } from 'lucide-react';
 import { FLAVOR_META, FlavorMode, PROFILE, TRACK_ORDER } from '../data/portfolioData';
 import { isPlaceholderHref } from '../utils/links';
 
@@ -8,6 +8,8 @@ interface TopHudBarProps {
   onModeChange: (mode: FlavorMode) => void;
   onReturnGateway: () => void;
   onOpenCli: () => void;
+  hudMode: boolean;
+  onToggleHudMode: () => void;
   visible?: boolean;
 }
 
@@ -24,6 +26,8 @@ export const TopHudBar: React.FC<TopHudBarProps> = ({
   onModeChange,
   onReturnGateway,
   onOpenCli,
+  hudMode,
+  onToggleHudMode,
   visible = true,
 }) => {
   const meta = FLAVOR_META[mode];
@@ -77,6 +81,22 @@ export const TopHudBar: React.FC<TopHudBarProps> = ({
           >
             <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
             <span>CLI</span>
+          </button>
+
+          <button
+            type="button"
+            data-hud-toggle
+            aria-pressed={hudMode}
+            onClick={onToggleHudMode}
+            className={`hidden min-h-[44px] items-center gap-1.5 border px-3 py-1.5 font-mono text-xs font-semibold tracking-wider transition-colors active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] md:inline-flex ${
+              hudMode
+                ? 'border-[#38BDF8] bg-[#38BDF8]/20 text-white'
+                : 'border-[var(--border-hud)] bg-[var(--bg-card)] text-[var(--text-secondary)] hover:border-[#38BDF8] hover:text-[var(--text-primary)]'
+            }`}
+            aria-label="Toggle 3D HUD Frame Mode"
+          >
+            <Scan className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+            <span>{hudMode ? 'HUD: ON' : 'HUD'}</span>
           </button>
 
           {!isPlaceholderHref(PROFILE.resumeUrl) && (

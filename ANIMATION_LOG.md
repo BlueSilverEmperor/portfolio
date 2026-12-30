@@ -160,3 +160,21 @@
 - **Verification:** `npm run build` passed (`dist/assets/index-XY66jSkb.css 52.45 kB`, `dist/assets/index-DReasYRG.js 269.63 kB`); Playwright verified after 1s `coreClass: "opacity-90"`, `coreAnim: "none"`.
 - **Skills applied:** `ponytail`, `improve-animations`, `emil-design-eng`
 - **Follow-ups:** Proceed to v3 Iteration 12 (Plain `#<track>` anchors only, no new routing).
+
+
+### Dual HUD Pointer System — Gaussian Ruler Waveform & Aegis Hex-Shield Ripple
+- **What / Why:** Implemented two coordinated, Canvas2D pointer-driven HUD effects sharing one passive pointer telemetry bus (`useHudPointer.ts`) with zero extra WebGL contexts and zero React re-renders on `pointermove`: (A) `HudRulerWaveform` along all four inner `HudViewportFrame` bezel rails + embedded bottom-rim velocity bar, and (B) `AegisHexShieldRipple` (`z-[1]`) rendering beveled chamfered armor hex plates behind all Stage 01/02 content.
+- **Files:** `src/hooks/useHudPointer.ts`, `src/components/HudRulerWaveform.tsx`, `src/components/AegisHexShieldRipple.tsx`, `src/components/HudViewportFrame.tsx`, `src/App.tsx`
+- **Physics / Visual Constants:** Gaussian `sigma = 66px + 18px * speed`, tick spacing `14px`, base tick `3.5px` + max spike `15.5px`; damping `k = 16` (rail `rx/ry`), `k = 10` (hex `hx/hy`), `k = 14 / 4.5` (speed attack/release); hex `radius = 38px`, `gap = 3px`, `ACTIVE_RADIUS = 195px`, `RIPPLE_RADIUS = 230px`; DPR cap `1.5`; sleep epsilon `0.004`; zero `ctx.shadowBlur` (2-pass fake bloom).
+- **Color Ramps:** Waveform Stage 01 `#38BDF8` → `#818CF8` → `#F43F5E` / `#1E3A5F`; Stage 02 `#38BDF8` (or `#0EA5E9` on `fullstack`) → `[data-flavor]` `--accent-primary` → `#1E3A5F`. Hex Shield `#10B981` + `#38BDF8` → `#1E3A5F` → obsidian (`HEX_TRACK_TINT_MIX = 0`).
+- **Verification:** `npx tsc --noEmit` (`0` errors) and `npm run build` (`0` errors, `dist/assets/index-CrA52U7F.js 289.98 kB`, `dist/assets/HudViewportFrame-tYmLY97h.js 8.57 kB`). WebGL context delta `0` (Canvas2D only). Playwright/Chromium not installed in this environment; manual browser QA recommended.
+- **Skills:** `ponytail`, `senior-frontend`, `coderabbit-bridge`
+
+
+### Dual HUD Pointer System — Gaussian Ruler Waveform & Aegis Hex-Shield Ripple
+- **What / Why:** Implemented two coordinated, Canvas2D pointer-driven HUD effects sharing one passive pointer telemetry bus (`useHudPointer.ts`) with zero extra WebGL contexts and zero React re-renders on `pointermove`: (A) `HudRulerWaveform` along all four inner `HudViewportFrame` bezel rails + embedded bottom-rim velocity bar, and (B) `AegisHexShieldRipple` (`z-[1]`) rendering beveled chamfered armor hex plates behind all Stage 01/02 content.
+- **Files:** `src/hooks/useHudPointer.ts`, `src/components/HudRulerWaveform.tsx`, `src/components/AegisHexShieldRipple.tsx`, `src/components/HudViewportFrame.tsx`, `src/App.tsx`
+- **Physics / Visual Constants:** Gaussian `sigma = 66px + 18px * speed`, tick spacing `14px`, base tick `3.5px` + max spike `15.5px`; damping `k = 16` (rail `rx/ry`), `k = 10` (hex `hx/hy`), `k = 14 / 4.5` (speed attack/release); hex `radius = 38px`, `gap = 3px`, `ACTIVE_RADIUS = 195px`, `RIPPLE_RADIUS = 230px`; DPR cap `1.5`; sleep epsilon `0.004`; zero `ctx.shadowBlur` (2-pass fake bloom).
+- **Color Ramps:** Waveform Stage 01 `#38BDF8` → `#818CF8` → `#F43F5E` / `#1E3A5F`; Stage 02 `#38BDF8` (or `#0EA5E9` on `fullstack`) → `[data-flavor]` `--accent-primary` → `#1E3A5F`. Hex Shield `#10B981` + `#38BDF8` → `#1E3A5F` → obsidian (`HEX_TRACK_TINT_MIX = 0`).
+- **Verification:** `npx tsc --noEmit` (`0` errors) and `npm run build` (`0` errors, `dist/assets/index-CrA52U7F.js 289.98 kB`, `dist/assets/HudViewportFrame-tYmLY97h.js 8.57 kB`). WebGL context delta `0` (Canvas2D only). Playwright/Chromium not installed in this environment; manual browser QA recommended.
+- **Skills:** `ponytail`, `senior-frontend`, `coderabbit-bridge`

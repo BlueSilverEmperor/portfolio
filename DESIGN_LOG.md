@@ -356,3 +356,10 @@
 - **Files Changed:** `src/components/SplashCover.tsx`, `src/components/TrackSplashHero.tsx`, `src/components/PortalGateway.tsx`, `src/index.css`, `DESIGN_LOG.md`
 - **Test Result:** `npm run build` passed (`0` errors, `dist/assets/index-CIo9B1tM.js 286.18 kB`). Playwright verified `splashHeight: 844.8` (`100vh`) on `390x844` vs `1125` (`125vh`) on `1440x900`, `overflow: false`, `0` console errors. Lighthouse on production preview (`http://localhost:4173`): **Mobile Performance 95 / Accessibility 100 / Best Practices 100 / SEO 92**; **Desktop Performance 100 / Accessibility 100 / Best Practices 100 / SEO 92**.
 - **Skills Used:** `ponytail`, `senior-frontend`, `browser-automation-playwright`
+
+
+### Dual HUD Pointer System — Gaussian Ruler Waveform & Aegis Hex-Shield Ripple
+- **Task & Pass Condition:** Added `HudRulerWaveform` (bezel-rail Gaussian spikes + bottom-rim velocity bar) synced with `HudViewportFrame`'s 5.0s lock-on/ripple cycle, and `AegisHexShieldRipple` (`z-[1]` behind `z-10` content, `alwaysShowHexBackdrop = false`, `HEX_TRACK_TINT_MIX = 0`) gated on `(pointer: fine)`, `>= 768px`, `!prefers-reduced-motion: reduce`, and `hudMode`, attenuating when `TerminalCli`, `MissionControlOverlay`, or `CardContextMenu` is open.
+- **Files Changed:** `src/hooks/useHudPointer.ts`, `src/components/HudRulerWaveform.tsx`, `src/components/AegisHexShieldRipple.tsx`, `src/components/HudViewportFrame.tsx`, `src/App.tsx`, `ANIMATION_LOG.md`, `DESIGN_LOG.md`
+- **Test Result:** `npx tsc --noEmit` (`0` errors) and `npm run build` (`0` errors). CodeRabbit diff audit caught and fixed live `prefers-reduced-motion` / `document.hidden` canvas clearing in `wake()`. Playwright not installed in this environment; manual visual QA required.
+- **Skills Used:** `ponytail`, `senior-frontend`, `coderabbit-bridge`

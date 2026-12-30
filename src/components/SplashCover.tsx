@@ -1,5 +1,5 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { FileText } from 'lucide-react';
+import { FileText, Scan } from 'lucide-react';
 import { getPortfolioCounts, PROFILE } from '../data/portfolioData';
 import { isPlaceholderHref } from '../utils/links';
 
@@ -7,7 +7,15 @@ const Astrolabe3D = lazy(() => import('./Astrolabe3D'));
 
 const COUNTS = getPortfolioCounts();
 
-export const SplashCover: React.FC = () => {
+interface SplashCoverProps {
+  hudMode: boolean;
+  onToggleHudMode: () => void;
+}
+
+export const SplashCover: React.FC<SplashCoverProps> = ({
+  hudMode,
+  onToggleHudMode,
+}) => {
   const sectionRef = useRef<HTMLElement>(null);
   const [progress, setProgress] = useState(0);
   const [mount3D, setMount3D] = useState(false);
@@ -278,6 +286,20 @@ export const SplashCover: React.FC = () => {
                   <span>RESUME</span>
                 </a>
               )}
+              <button
+                type="button"
+                data-hud-toggle
+                aria-pressed={hudMode}
+                onClick={onToggleHudMode}
+                className={`hud-surface-chamfer hidden min-h-[42px] items-center gap-2 border px-4 py-2 font-mono text-xs font-semibold tracking-[0.14em] transition-colors active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] md:inline-flex sm:text-[13px] ${
+                  hudMode
+                    ? 'border-[#38BDF8] bg-[#38BDF8]/25 text-white shadow-[0_0_18px_rgba(56,189,248,0.28)]'
+                    : 'border-[#1E3A5F] bg-[#0B1120]/90 text-[#94A3B8] hover:border-[#38BDF8]/70 hover:text-[#F0F9FF]'
+                }`}
+              >
+                <Scan className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+                <span>{hudMode ? 'HUD: ON' : 'HUD MODE'}</span>
+              </button>
               <span className="hidden items-center sm:inline-flex" aria-hidden="true">
                 <span className="h-px w-10 bg-[#38BDF8]/35" />
                 <span className="h-1 w-1 rounded-full bg-[#38BDF8]/60" />

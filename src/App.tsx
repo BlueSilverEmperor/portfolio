@@ -1,6 +1,7 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
-import { FileText, Terminal } from 'lucide-react';
+import { FileText, Scan, Terminal } from 'lucide-react';
 import { AffiliationsAndLogs } from './components/AffiliationsAndLogs';
+import { AegisHexShieldRipple } from './components/AegisHexShieldRipple';
 import { AsuraSystemView } from './components/AsuraSystemView';
 import { CardContextMenu, CardContextMenuState } from './components/CardContextMenu';
 import { FeaturedWork } from './components/FeaturedWork';
@@ -18,6 +19,7 @@ import { isPlaceholderHref } from './utils/links';
 
 const LogoWatermark3D = lazy(() => import('./components/LogoWatermark3D'));
 const PortalGateway = lazy(() => import('./components/PortalGateway'));
+const HudViewportFrame = lazy(() => import('./components/HudViewportFrame'));
 
 const TRACK_ACCENTS: Record<FlavorMode, string> = {
   kernel: '#818CF8',
@@ -71,11 +73,68 @@ export function App() {
   const [cliHintDismissed, setCliHintDismissed] = useState(false);
   const [cliPendingCmd, setCliPendingCmd] = useState<string | null>(null);
   const [showSupportingUnits, setShowSupportingUnits] = useState(false);
+  const [hudMode, setHudMode] = useState(false);
+  const [topBarHover, setTopBarHover] = useState(false);
+  const topBarTimerRef = useRef<number | null>(null);
   const [loadDeck, setLoadDeck] = useState(false);
+
+  useEffect(() => {
+    if (hudMode) {
+      if (topBarTimerRef.current) {
+        window.clearTimeout(topBarTimerRef.current);
+        topBarTimerRef.current = null;
+      }
+      setTopBarHover(false);
+      return;
+    }
+
+    const checkPointerY = (clientY: number) => {
+      if (clientY <= 64) {
+        if (!topBarTimerRef.current) {
+          topBarTimerRef.current = window.setTimeout(() => {
+            topBarTimerRef.current = null;
+            setTopBarHover(true);
+          }, 15);
+        }
+      } else if (clientY > 92) {
+        if (topBarTimerRef.current) {
+          window.clearTimeout(topBarTimerRef.current);
+          topBarTimerRef.current = null;
+        }
+        setTopBarHover(false);
+      }
+    };
+
+    const onPointerMove = (e: PointerEvent) => checkPointerY(e.clientY);
+    const onMouseMove = (e: MouseEvent) => checkPointerY(e.clientY);
+
+    const onDocLeave = (e: MouseEvent) => {
+      if (e.clientY <= 64) return;
+      if (topBarTimerRef.current) {
+        window.clearTimeout(topBarTimerRef.current);
+        topBarTimerRef.current = null;
+      }
+      setTopBarHover(false);
+    };
+
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+    window.addEventListener('mousemove', onMouseMove, { passive: true });
+    document.addEventListener('mouseleave', onDocLeave);
+    return () => {
+      window.removeEventListener('pointermove', onPointerMove);
+      window.removeEventListener('mousemove', onMouseMove);
+      document.removeEventListener('mouseleave', onDocLeave);
+      if (topBarTimerRef.current) {
+        window.clearTimeout(topBarTimerRef.current);
+        topBarTimerRef.current = null;
+      }
+    };
+  }, [hudMode]);
   const deckSentinelRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     setShowSupportingUnits(false);
+    setTopBarHover(false);
   }, [view]);
 
   useEffect(() => {
@@ -300,277 +359,443 @@ export function App() {
     };
 
     return (
-      <div
-        className="hud-backdrop relative min-h-screen bg-[#04070D] text-[#F0F9FF]"
-        onPointerDown={(e) => {
-          if (overviewOpen || cliOpen || contextMenu) return;
-          if (e.pointerType === 'mouse' && e.button !== 0) return;
-          if (
-            (e.target as HTMLElement | null)?.closest(
-              'a, button, input, textarea, [role="button"], [role="menu"], article, [data-gateway-card]'
-            )
-          ) {
-            return;
-          }
-          bgPressStartRef.current = { x: e.clientX, y: e.clientY };
-          setBgPressPos({ x: e.clientX, y: e.clientY });
-          bgPressTimerRef.current = window.setTimeout(() => {
-            clearBgPress();
-            setOverviewOpen(true);
-          }, 450);
-        }}
-        onPointerMove={(e) => {
-          const start = bgPressStartRef.current;
-          if (!start) return;
-          if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) {
-            clearBgPress();
-          }
-        }}
-        onPointerUp={clearBgPress}
-        onPointerCancel={clearBgPress}
-      >
-        <Suspense fallback={null}>
-          <LogoWatermark3D modelUrl="/assets/astrolabe_emblem.glb" accentColor="#38BDF8" />
-        </Suspense>
-        {bgPressPos && (
-          <LongPressRing x={bgPressPos.x} y={bgPressPos.y} durationMs={450} />
+      <>
+        {hudMode && (
+          <Suspense fallback={null}>
+            <HudViewportFrame suppressed={cliOpen || overviewOpen || Boolean(contextMenu)} />
+          </Suspense>
         )}
         <div
-          className={`stage-shell relative z-10 ${overviewOpen ? 'stage-minimised' : ''} ${lockingMode ? 'stage-exiting' : ''
-            }`}
+          className="hud-backdrop relative min-h-screen bg-[#04070D] text-[#F0F9FF]"
+          onPointerDown={(e) => {
+            if (overviewOpen || cliOpen || contextMenu) return;
+            if (e.pointerType === 'mouse' && e.button !== 0) return;
+            if (
+              (e.target as HTMLElement | null)?.closest(
+                'a, button, input, textarea, [role="button"], [role="menu"], article, [data-gateway-card]'
+              )
+            ) {
+              return;
+            }
+            bgPressStartRef.current = { x: e.clientX, y: e.clientY };
+            setBgPressPos({ x: e.clientX, y: e.clientY });
+            bgPressTimerRef.current = window.setTimeout(() => {
+              clearBgPress();
+              setOverviewOpen(true);
+            }, 450);
+          }}
+          onPointerMove={(e) => {
+            const start = bgPressStartRef.current;
+            if (!start) return;
+            if (Math.hypot(e.clientX - start.x, e.clientY - start.y) > 10) {
+              clearBgPress();
+            }
+          }}
+          onPointerUp={clearBgPress}
+          onPointerCancel={clearBgPress}
         >
-          <header
-            className={`fixed inset-x-0 top-0 z-40 border-b border-white/[0.14] bg-[#04070D]/45 shadow-[0_8px_32px_rgba(4,7,13,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 ${isScrolled
-                ? 'translate-y-0 opacity-100 pointer-events-auto'
-                : '-translate-y-full opacity-0 pointer-events-none'
+          <Suspense fallback={null}>
+            <LogoWatermark3D modelUrl="/assets/astrolabe_emblem.glb" accentColor="#38BDF8" />
+          </Suspense>
+          <AegisHexShieldRipple
+            active={hudMode}
+            suppressed={cliOpen || overviewOpen || Boolean(contextMenu)}
+          />
+          {bgPressPos && (
+            <LongPressRing x={bgPressPos.x} y={bgPressPos.y} durationMs={450} />
+          )}
+          <div
+            className={`stage-shell relative z-10 ${overviewOpen ? 'stage-minimised' : ''} ${lockingMode ? 'stage-exiting' : ''
               }`}
           >
-            <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6">
-              <a
-                href="#splash"
-                className="font-mono text-xs font-semibold tracking-widest text-[#F0F9FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-              >
-                SRIDHAR SAHU <span className="text-slate-500">//</span>{' '}
-                <span className="text-[#38BDF8]">{PROFILE.handle.toUpperCase()}</span>
-              </a>
-              <nav
-                aria-label="Landing Navigation"
-                className="flex items-center gap-3 font-mono text-[11px] tracking-wider text-slate-400 sm:gap-4"
-              >
-                {[
-                  { id: 'operator', label: 'ABOUT' },
-                  { id: 'featured-work', label: 'FEATURED' },
-                  { id: 'project-deck', label: 'PROJECTS' },
-                  { id: 'mission-logs', label: 'ACHIEVEMENTS' },
-                ].map((item) => {
-                  const isActive = activeSection === item.id;
-                  return (
-                    <a
-                      key={item.id}
-                      href={`#${item.id}`}
-                      aria-current={isActive ? 'location' : undefined}
-                      className={`hidden border-b py-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] sm:inline ${isActive
+            <header
+              className={`fixed inset-x-0 top-0 z-40 border-b border-white/[0.14] bg-[#04070D]/45 shadow-[0_8px_32px_rgba(4,7,13,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 ${topBarHover && !hudMode
+                ? 'translate-y-0 opacity-100 pointer-events-auto'
+                : '-translate-y-full opacity-0 pointer-events-none'
+                }`}
+            >
+              <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-2.5 sm:px-6">
+                <a
+                  href="#splash"
+                  className="font-mono text-xs font-semibold tracking-widest text-[#F0F9FF] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                >
+                  SRIDHAR SAHU <span className="text-slate-500">//</span>{' '}
+                  <span className="text-[#38BDF8]">{PROFILE.handle.toUpperCase()}</span>
+                </a>
+                <nav
+                  aria-label="Landing Navigation"
+                  className="flex items-center gap-3 font-mono text-[11px] tracking-wider text-slate-400 sm:gap-4"
+                >
+                  {[
+                    { id: 'operator', label: 'ABOUT' },
+                    { id: 'featured-work', label: 'FEATURED' },
+                    { id: 'project-deck', label: 'PROJECTS' },
+                    { id: 'mission-logs', label: 'ACHIEVEMENTS' },
+                  ].map((item) => {
+                    const isActive = activeSection === item.id;
+                    return (
+                      <a
+                        key={item.id}
+                        href={`#${item.id}`}
+                        aria-current={isActive ? 'location' : undefined}
+                        className={`hidden border-b py-1 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] sm:inline ${isActive
                           ? 'border-[#38BDF8] font-semibold text-[#38BDF8]'
                           : 'border-transparent hover:text-[#38BDF8]'
-                        }`}
+                          }`}
+                      >
+                        {item.label}
+                      </a>
+                    );
+                  })}
+                  {!isPlaceholderHref(PROFILE.resumeUrl) && (
+                    <a
+                      href={PROFILE.resumeUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex min-h-[36px] items-center gap-1.5 border border-[#38BDF8]/50 bg-[#38BDF8]/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#F0F9FF] transition-colors hover:border-[#38BDF8] hover:bg-[#38BDF8]/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
                     >
-                      {item.label}
+                      <FileText className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+                      <span>RESUME</span>
                     </a>
-                  );
-                })}
-                {!isPlaceholderHref(PROFILE.resumeUrl) && (
-                  <a
-                    href={PROFILE.resumeUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="inline-flex min-h-[36px] items-center gap-1.5 border border-[#38BDF8]/50 bg-[#38BDF8]/15 px-2.5 py-1 font-mono text-[11px] font-semibold text-[#F0F9FF] transition-colors hover:border-[#38BDF8] hover:bg-[#38BDF8]/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-                  >
-                    <FileText className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
-                    <span>RESUME</span>
-                  </a>
-                )}
-                <div className="relative">
+                  )}
                   <button
                     type="button"
-                    data-cli-trigger
-                    onClick={() => setCliOpen(true)}
-                    onMouseMove={(e) => {
-                      if (
-                        window.matchMedia('(pointer: coarse)').matches ||
-                        window.matchMedia('(prefers-reduced-motion: reduce)').matches
-                      )
-                        return;
-                      const r = e.currentTarget.getBoundingClientRect();
-                      const dx = ((e.clientX - r.left) / r.width - 0.5) * 6;
-                      const dy = ((e.clientY - r.top) / r.height - 0.5) * 6;
-                      e.currentTarget.style.setProperty('--mag-x', `${dx.toFixed(1)}px`);
-                      e.currentTarget.style.setProperty('--mag-y', `${dy.toFixed(1)}px`);
-                    }}
-                    onMouseLeave={(e) => {
-                      e.currentTarget.style.removeProperty('--mag-x');
-                      e.currentTarget.style.removeProperty('--mag-y');
-                    }}
-                    className="magnetic-btn inline-flex min-h-[36px] items-center gap-1.5 border border-[#1E3A5F] bg-[#0B1120] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#38BDF8] hover:border-[#38BDF8] hover:text-white"
+                    data-hud-toggle
+                    aria-pressed={hudMode}
+                    onClick={() => setHudMode((v) => !v)}
+                    className={`hidden min-h-[36px] items-center gap-1.5 border px-2.5 py-1 font-mono text-[11px] font-semibold transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] md:inline-flex ${hudMode
+                      ? 'border-[#38BDF8] bg-[#38BDF8]/20 text-white'
+                      : 'border-[#1E3A5F] bg-[#0B1120] text-[#94A3B8] hover:border-[#38BDF8] hover:text-white'
+                      }`}
                   >
-                    <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>[ &gt;_ CLI ]</span>
+                    <Scan className="h-3.5 w-3.5 text-[#38BDF8]" aria-hidden="true" />
+                    <span>{hudMode ? 'HUD: ON' : 'HUD'}</span>
                   </button>
-                  {!cliHintDismissed && (
-                    <div
-                      role="status"
-                      data-cli-hint="true"
-                      className="absolute right-0 top-full z-40 mt-2 flex items-center gap-2 whitespace-nowrap border border-[#1E3A5F] bg-[#0B1120]/95 px-2.5 py-1 font-mono text-[10px] text-[#94A3B8] shadow-[0_8px_20px_rgba(4,7,13,0.75)]"
+                  <div className="relative">
+                    <button
+                      type="button"
+                      data-cli-trigger
+                      onClick={() => setCliOpen(true)}
+                      onMouseMove={(e) => {
+                        if (
+                          window.matchMedia('(pointer: coarse)').matches ||
+                          window.matchMedia('(prefers-reduced-motion: reduce)').matches
+                        )
+                          return;
+                        const r = e.currentTarget.getBoundingClientRect();
+                        const dx = ((e.clientX - r.left) / r.width - 0.5) * 6;
+                        const dy = ((e.clientY - r.top) / r.height - 0.5) * 6;
+                        e.currentTarget.style.setProperty('--mag-x', `${dx.toFixed(1)}px`);
+                        e.currentTarget.style.setProperty('--mag-y', `${dy.toFixed(1)}px`);
+                      }}
+                      onMouseLeave={(e) => {
+                        e.currentTarget.style.removeProperty('--mag-x');
+                        e.currentTarget.style.removeProperty('--mag-y');
+                      }}
+                      className="magnetic-btn inline-flex min-h-[36px] items-center gap-1.5 border border-[#1E3A5F] bg-[#0B1120] px-2.5 py-1 font-mono text-[11px] font-semibold text-[#38BDF8] hover:border-[#38BDF8] hover:text-white"
                     >
-                      <span>
-                        <span className="text-[#38BDF8]">&gt;_</span> Press{' '}
-                        <kbd className="border border-[#1E3A5F] px-1 text-[#F0F9FF]">/</kbd> for CLI
+                      <Terminal className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>[ &gt;_ CLI ]</span>
+                    </button>
+                    {!cliHintDismissed && (
+                      <div
+                        role="status"
+                        data-cli-hint="true"
+                        className="absolute right-0 top-full z-40 mt-2 flex items-center gap-2 whitespace-nowrap border border-[#1E3A5F] bg-[#0B1120]/95 px-2.5 py-1 font-mono text-[10px] text-[#94A3B8] shadow-[0_8px_20px_rgba(4,7,13,0.75)]"
+                      >
+                        <span>
+                          <span className="text-[#38BDF8]">&gt;_</span> Press{' '}
+                          <kbd className="border border-[#1E3A5F] px-1 text-[#F0F9FF]">/</kbd> for CLI
+                        </span>
+                        <button
+                          type="button"
+                          aria-label="Dismiss CLI hint"
+                          onClick={() => setCliHintDismissed(true)}
+                          className="px-1 text-[#8B9CB5] hover:text-[#F0F9FF]"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                  <span className="hidden items-center gap-2 md:flex">
+                    <span className="h-2 w-2 rounded-full bg-[#10B981]" aria-hidden="true" />
+                    <span>NMIT BENGALURU</span>
+                  </span>
+                </nav>
+              </div>
+            </header>
+
+            <SplashCover
+              hudMode={hudMode}
+              onToggleHudMode={() => setHudMode((v) => !v)}
+            />
+
+            <main
+              className={`mx-auto max-w-[1560px] px-4 pb-16 sm:px-6 ${hudMode ? 'md:px-24 lg:px-28' : ''
+                }`}
+            >
+              {/* Section Progress Rail (Desktop >= 1024px) */}
+              <nav
+                aria-label="Section Progress"
+                className={`fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end gap-3 transition-opacity duration-300 lg:flex ${isScrolled ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
+                  }`}
+              >
+                {(
+                  [
+                    { id: 'splash', label: 'SPLASH' },
+                    { id: 'operator', label: 'OPERATOR' },
+                    { id: 'project-deck', label: 'DECK' },
+                    { id: 'mission-logs', label: 'LOGS' },
+                  ] as const
+                ).map((sec) => {
+                  const active = activeSection === sec.id;
+                  return (
+                    <button
+                      key={sec.id}
+                      type="button"
+                      aria-label={`Jump to ${sec.label}`}
+                      aria-current={active ? 'location' : undefined}
+                      onClick={() => {
+                        const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                        document.getElementById(sec.id)?.scrollIntoView({
+                          behavior: reduced ? 'auto' : 'smooth',
+                        });
+                      }}
+                      className="group flex min-h-[28px] items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
+                    >
+                      <span
+                        className={`font-mono text-[10px] tracking-widest transition-opacity duration-200 ${active
+                          ? 'text-[#38BDF8] opacity-100'
+                          : 'text-[var(--text-muted)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
+                          }`}
+                      >
+                        {sec.label}
                       </span>
+                      <span
+                        className={`block h-2.5 w-2.5 border transition-transform duration-200 ${active
+                          ? 'scale-125 border-[#38BDF8] bg-[#38BDF8] shadow-[0_0_10px_rgba(56,189,248,0.6)]'
+                          : 'border-[#1E3A5F] bg-[#0B1120] group-hover:border-[#38BDF8]'
+                          }`}
+                      />
+                    </button>
+                  );
+                })}
+              </nav>
+
+              {unknownRouteNotice && (
+                <div
+                  role="status"
+                  className="mt-4 flex items-center justify-between gap-3 border border-[#F43F5E]/60 bg-[#0B1120] px-4 py-2.5 font-mono text-xs text-[#F0F9FF]"
+                >
+                  <span>
+                    ROUTE <strong className="text-[#F43F5E]">#{unknownRouteNotice}</strong> NOT FOUND —
+                    RETURNED TO COMMAND DECK
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setUnknownRouteNotice(null)}
+                    className="min-h-[32px] border border-[#1E3A5F] px-2 py-0.5 text-[11px] text-[#38BDF8] hover:border-[#38BDF8]"
+                  >
+                    DISMISS
+                  </button>
+                </div>
+              )}
+              <HeroBento />
+              <FeaturedWork onOpenTrack={navigateView} />
+              <div ref={deckSentinelRef} className="min-h-[420px]">
+                {loadDeck ? (
+                  <Suspense
+                    fallback={
+                      <div
+                        id="project-deck"
+                        className="mt-8 flex min-h-[420px] items-center justify-center font-mono text-xs tracking-widest text-[#38BDF8]"
+                      >
+                        LOADING PROJECT DECK...
+                      </div>
+                    }
+                  >
+                    <PortalGateway
+                      onSelectProtocol={handleSelectWithLockOn}
+                      lockingMode={lockingMode}
+                      onOpenContextMenu={(target, x, y, opener) =>
+                        setContextMenu({ target, x, y, opener })
+                      }
+                    />
+                  </Suspense>
+                ) : (
+                  <div
+                    id="project-deck"
+                    className="mt-8 flex min-h-[420px] items-center justify-center font-mono text-xs tracking-widest text-[#38BDF8]/60"
+                  >
+                    [ PROJECT DECK STANDBY ]
+                  </div>
+                )}
+              </div>
+              <AffiliationsAndLogs />
+            </main>
+
+            {lockingMode && (
+              <div
+                className="lock-scanline-wipe pointer-events-none fixed inset-x-0 top-0 z-50 h-24 bg-gradient-to-b from-transparent via-[#38BDF8]/40 to-transparent"
+                aria-hidden="true"
+              />
+            )}
+
+            <FooterComms mode="cybersec" />
+          </div>
+
+          <MissionControlOverlay
+            isOpen={overviewOpen}
+            onClose={() => setOverviewOpen(false)}
+            onJumpSection={(sectionId) => {
+              const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+              window.setTimeout(() => {
+                document.getElementById(sectionId)?.scrollIntoView({
+                  behavior: reduced ? 'auto' : 'smooth',
+                });
+              }, 60);
+            }}
+            onSelectTrack={handleSelectWithLockOn}
+            onOpenCli={() => setCliOpen(true)}
+          />
+
+          <CardContextMenu
+            menu={contextMenu}
+            onClose={() => setContextMenu(null)}
+            onOpenTrack={handleSelectWithLockOn}
+            onViewInCli={(track) => {
+              setCliPendingCmd(`projects ${track}`);
+              setCliOpen(true);
+            }}
+          />
+
+          <TerminalCli
+            isOpen={cliOpen}
+            onClose={() => setCliOpen(false)}
+            currentView={view}
+            onNavigate={navigateView}
+            pendingCommand={cliPendingCmd}
+            onConsumePendingCommand={() => setCliPendingCmd(null)}
+          />
+        </div>
+      </>
+    );
+  }
+
+  /* STAGE 02: PROJECT-ONLY TRACK WORKSPACE */
+  const mode: FlavorMode = view;
+  const meta = FLAVOR_META[mode];
+  const projects = PROJECTS_BY_FLAVOR[mode];
+
+  return (
+    <>
+      {hudMode && (
+        <Suspense fallback={null}>
+          <HudViewportFrame suppressed={cliOpen} />
+        </Suspense>
+      )}
+      <TopHudBar
+        mode={mode}
+        visible={topBarHover && !hudMode}
+        hudMode={hudMode}
+        onToggleHudMode={() => setHudMode((v) => !v)}
+        onModeChange={(nextMode) => navigateView(nextMode)}
+        onReturnGateway={handleReturnToDeck}
+        onOpenCli={() => setCliOpen(true)}
+      />
+      <div
+        key={mode}
+        className={`hud-backdrop animate-portal-boot min-h-screen text-[var(--text-primary)] ${exitingStage2 ? 'stage-stage2-exiting' : ''
+          }`}
+      >
+        <Suspense fallback={null}>
+          <LogoWatermark3D
+            modelUrl={`/assets/emblem_${mode}.glb`}
+            accentColor={TRACK_ACCENTS[mode]}
+          />
+        </Suspense>
+        <AegisHexShieldRipple active={hudMode} suppressed={cliOpen} />
+
+        {/* Full-Bleed Track Landing Hero with Blender 3D Emblem */}
+        <TrackSplashHero mode={mode} meta={meta} />
+
+        <main
+          className={`relative z-10 mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 sm:pt-8 ${hudMode ? 'md:px-24 lg:px-28' : ''
+            }`}
+        >
+          {/* Track Units or Asura System View */}
+          <section id="track-units" aria-label="Track Project Units" className="scroll-mt-20">
+            {mode === 'asura' ? (
+              <AsuraSystemView />
+            ) : (() => {
+              const primaryProjects = projects.filter(
+                (p) =>
+                  p.status === 'FINALIST' ||
+                  p.links.some((l) => l.variant === 'primary' && !isPlaceholderHref(l.href))
+              );
+              const supportingProjects = projects.filter(
+                (p) => !primaryProjects.includes(p)
+              );
+              return (
+                <div className="space-y-6">
+                  <div className="animate-mode-switch grid grid-cols-1 gap-4 md:grid-cols-2">
+                    {primaryProjects.map((project, index) => (
+                      <ProjectCard
+                        key={project.id}
+                        project={project}
+                        mode={mode}
+                        index={index}
+                        onOpenContextMenu={(target, x, y, opener) =>
+                          setContextMenu({ target, x, y, opener })
+                        }
+                      />
+                    ))}
+                  </div>
+
+                  {supportingProjects.length > 0 && (
+                    <div className="border border-[var(--border-hud)] bg-[var(--bg-card)]/75 p-4">
                       <button
                         type="button"
-                        aria-label="Dismiss CLI hint"
-                        onClick={() => setCliHintDismissed(true)}
-                        className="px-1 text-[#8B9CB5] hover:text-[#F0F9FF]"
+                        aria-expanded={showSupportingUnits}
+                        aria-controls="supporting-units-grid"
+                        onClick={() => setShowSupportingUnits((v) => !v)}
+                        className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left font-mono text-xs font-semibold tracking-wider text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
                       >
-                        ×
+                        <span>
+                          ADDITIONAL &amp; REPOSITORY-ONLY UNITS ({supportingProjects.length})
+                        </span>
+                        <span className="border border-[var(--border-hud)] px-2 py-0.5 text-[10px] text-[var(--accent-primary)]">
+                          {showSupportingUnits ? '[ − HIDE ]' : '[ + SHOW ]'}
+                        </span>
                       </button>
+                      {showSupportingUnits && (
+                        <div
+                          id="supporting-units-grid"
+                          className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2"
+                        >
+                          {supportingProjects.map((project, index) => (
+                            <ProjectCard
+                              key={project.id}
+                              project={project}
+                              mode={mode}
+                              index={index}
+                              onOpenContextMenu={(target, x, y, opener) =>
+                                setContextMenu({ target, x, y, opener })
+                              }
+                            />
+                          ))}
+                        </div>
+                      )}
                     </div>
                   )}
                 </div>
-                <span className="hidden items-center gap-2 md:flex">
-                  <span className="h-2 w-2 rounded-full bg-[#10B981]" aria-hidden="true" />
-                  <span>NMIT BENGALURU</span>
-                </span>
-              </nav>
-            </div>
-          </header>
+              );
+            })()}
+          </section>
+        </main>
 
-          <SplashCover />
-
-          <main className="mx-auto max-w-[1560px] px-4 pb-12 sm:px-6">
-            {/* Section Progress Rail (Desktop >= 1024px) */}
-            <nav
-              aria-label="Section Progress"
-              className={`fixed right-4 top-1/2 z-30 hidden -translate-y-1/2 flex-col items-end gap-3 transition-opacity duration-300 lg:flex ${isScrolled ? 'opacity-100 pointer-events-auto' : 'opacity-0 pointer-events-none'
-                }`}
-            >
-              {(
-                [
-                  { id: 'splash', label: 'SPLASH' },
-                  { id: 'operator', label: 'OPERATOR' },
-                  { id: 'project-deck', label: 'DECK' },
-                  { id: 'mission-logs', label: 'LOGS' },
-                ] as const
-              ).map((sec) => {
-                const active = activeSection === sec.id;
-                return (
-                  <button
-                    key={sec.id}
-                    type="button"
-                    aria-label={`Jump to ${sec.label}`}
-                    aria-current={active ? 'location' : undefined}
-                    onClick={() => {
-                      const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-                      document.getElementById(sec.id)?.scrollIntoView({
-                        behavior: reduced ? 'auto' : 'smooth',
-                      });
-                    }}
-                    className="group flex min-h-[28px] items-center gap-2 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8]"
-                  >
-                    <span
-                      className={`font-mono text-[10px] tracking-widest transition-opacity duration-200 ${active
-                          ? 'text-[#38BDF8] opacity-100'
-                          : 'text-[var(--text-muted)] opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'
-                        }`}
-                    >
-                      {sec.label}
-                    </span>
-                    <span
-                      className={`block h-2.5 w-2.5 border transition-transform duration-200 ${active
-                          ? 'scale-125 border-[#38BDF8] bg-[#38BDF8] shadow-[0_0_10px_rgba(56,189,248,0.6)]'
-                          : 'border-[#1E3A5F] bg-[#0B1120] group-hover:border-[#38BDF8]'
-                        }`}
-                    />
-                  </button>
-                );
-              })}
-            </nav>
-
-            {unknownRouteNotice && (
-              <div
-                role="status"
-                className="mt-4 flex items-center justify-between gap-3 border border-[#F43F5E]/60 bg-[#0B1120] px-4 py-2.5 font-mono text-xs text-[#F0F9FF]"
-              >
-                <span>
-                  ROUTE <strong className="text-[#F43F5E]">#{unknownRouteNotice}</strong> NOT FOUND —
-                  RETURNED TO COMMAND DECK
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setUnknownRouteNotice(null)}
-                  className="min-h-[32px] border border-[#1E3A5F] px-2 py-0.5 text-[11px] text-[#38BDF8] hover:border-[#38BDF8]"
-                >
-                  DISMISS
-                </button>
-              </div>
-            )}
-            <HeroBento />
-            <FeaturedWork onOpenTrack={navigateView} />
-            <div ref={deckSentinelRef} className="min-h-[420px]">
-              {loadDeck ? (
-                <Suspense
-                  fallback={
-                    <div
-                      id="project-deck"
-                      className="mt-8 flex min-h-[420px] items-center justify-center font-mono text-xs tracking-widest text-[#38BDF8]"
-                    >
-                      LOADING PROJECT DECK...
-                    </div>
-                  }
-                >
-                  <PortalGateway
-                    onSelectProtocol={handleSelectWithLockOn}
-                    lockingMode={lockingMode}
-                    onOpenContextMenu={(target, x, y, opener) =>
-                      setContextMenu({ target, x, y, opener })
-                    }
-                  />
-                </Suspense>
-              ) : (
-                <div
-                  id="project-deck"
-                  className="mt-8 flex min-h-[420px] items-center justify-center font-mono text-xs tracking-widest text-[#38BDF8]/60"
-                >
-                  [ PROJECT DECK STANDBY ]
-                </div>
-              )}
-            </div>
-            <AffiliationsAndLogs />
-          </main>
-
-          {lockingMode && (
-            <div
-              className="lock-scanline-wipe pointer-events-none fixed inset-x-0 top-0 z-50 h-24 bg-gradient-to-b from-transparent via-[#38BDF8]/40 to-transparent"
-              aria-hidden="true"
-            />
-          )}
-
-          <FooterComms mode="cybersec" />
-        </div>
-
-        <MissionControlOverlay
-          isOpen={overviewOpen}
-          onClose={() => setOverviewOpen(false)}
-          onJumpSection={(sectionId) => {
-            const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-            window.setTimeout(() => {
-              document.getElementById(sectionId)?.scrollIntoView({
-                behavior: reduced ? 'auto' : 'smooth',
-              });
-            }, 60);
-          }}
-          onSelectTrack={handleSelectWithLockOn}
-          onOpenCli={() => setCliOpen(true)}
-        />
+        <FooterComms mode={mode} />
 
         <CardContextMenu
           menu={contextMenu}
@@ -591,130 +816,7 @@ export function App() {
           onConsumePendingCommand={() => setCliPendingCmd(null)}
         />
       </div>
-    );
-  }
-
-  /* STAGE 02: PROJECT-ONLY TRACK WORKSPACE */
-  const mode: FlavorMode = view;
-  const meta = FLAVOR_META[mode];
-  const projects = PROJECTS_BY_FLAVOR[mode];
-
-  return (
-    <div
-      key={mode}
-      className={`hud-backdrop animate-portal-boot min-h-screen text-[var(--text-primary)] ${exitingStage2 ? 'stage-stage2-exiting' : ''
-        }`}
-    >
-      <Suspense fallback={null}>
-        <LogoWatermark3D
-          modelUrl={`/assets/emblem_${mode}.glb`}
-          accentColor={TRACK_ACCENTS[mode]}
-        />
-      </Suspense>
-      <TopHudBar
-        mode={mode}
-        visible={isScrolled}
-        onModeChange={(nextMode) => navigateView(nextMode)}
-        onReturnGateway={handleReturnToDeck}
-        onOpenCli={() => setCliOpen(true)}
-      />
-
-      {/* Full-Bleed Track Landing Hero with Blender 3D Emblem */}
-      <TrackSplashHero mode={mode} meta={meta} />
-
-      <main className="relative z-10 mx-auto max-w-6xl px-4 pb-12 pt-6 sm:px-6 sm:pt-8">
-        {/* Track Units or Asura System View */}
-        <section id="track-units" aria-label="Track Project Units" className="scroll-mt-20">
-          {mode === 'asura' ? (
-            <AsuraSystemView />
-          ) : (() => {
-            const primaryProjects = projects.filter(
-              (p) =>
-                p.status === 'FINALIST' ||
-                p.links.some((l) => l.variant === 'primary' && !isPlaceholderHref(l.href))
-            );
-            const supportingProjects = projects.filter(
-              (p) => !primaryProjects.includes(p)
-            );
-            return (
-              <div className="space-y-6">
-                <div className="animate-mode-switch grid grid-cols-1 gap-4 md:grid-cols-2">
-                  {primaryProjects.map((project, index) => (
-                    <ProjectCard
-                      key={project.id}
-                      project={project}
-                      mode={mode}
-                      index={index}
-                      onOpenContextMenu={(target, x, y, opener) =>
-                        setContextMenu({ target, x, y, opener })
-                      }
-                    />
-                  ))}
-                </div>
-
-                {supportingProjects.length > 0 && (
-                  <div className="border border-[var(--border-hud)] bg-[var(--bg-card)]/75 p-4">
-                    <button
-                      type="button"
-                      aria-expanded={showSupportingUnits}
-                      aria-controls="supporting-units-grid"
-                      onClick={() => setShowSupportingUnits((v) => !v)}
-                      className="flex min-h-[44px] w-full items-center justify-between gap-3 text-left font-mono text-xs font-semibold tracking-wider text-[var(--text-secondary)] transition-colors hover:text-[var(--accent-primary)] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
-                    >
-                      <span>
-                        ADDITIONAL &amp; REPOSITORY-ONLY UNITS ({supportingProjects.length})
-                      </span>
-                      <span className="border border-[var(--border-hud)] px-2 py-0.5 text-[10px] text-[var(--accent-primary)]">
-                        {showSupportingUnits ? '[ − HIDE ]' : '[ + SHOW ]'}
-                      </span>
-                    </button>
-                    {showSupportingUnits && (
-                      <div
-                        id="supporting-units-grid"
-                        className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2"
-                      >
-                        {supportingProjects.map((project, index) => (
-                          <ProjectCard
-                            key={project.id}
-                            project={project}
-                            mode={mode}
-                            index={index}
-                            onOpenContextMenu={(target, x, y, opener) =>
-                              setContextMenu({ target, x, y, opener })
-                            }
-                          />
-                        ))}
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            );
-          })()}
-        </section>
-      </main>
-
-      <FooterComms mode={mode} />
-
-      <CardContextMenu
-        menu={contextMenu}
-        onClose={() => setContextMenu(null)}
-        onOpenTrack={handleSelectWithLockOn}
-        onViewInCli={(track) => {
-          setCliPendingCmd(`projects ${track}`);
-          setCliOpen(true);
-        }}
-      />
-
-      <TerminalCli
-        isOpen={cliOpen}
-        onClose={() => setCliOpen(false)}
-        currentView={view}
-        onNavigate={navigateView}
-        pendingCommand={cliPendingCmd}
-        onConsumePendingCommand={() => setCliPendingCmd(null)}
-      />
-    </div>
+    </>
   );
 }
 
