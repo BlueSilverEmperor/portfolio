@@ -173,6 +173,10 @@ export function App() {
   const bgPressStartRef = useRef<{ x: number; y: number } | null>(null);
   const [lockingMode, setLockingMode] = useState<FlavorMode | null>(null);
   const [activeEmblemMode, setActiveEmblemMode] = useState<FlavorMode | null>(null);
+  const savedScrollYRef = useRef<number | null>(null);
+  const lastTrackModeRef = useRef<FlavorMode | null>(null);
+  const viewRef = useRef<PortalView>(view);
+  viewRef.current = view;
   const [exitingStage2, setExitingStage2] = useState(false);
   const [activeSection, setActiveSection] = useState<LandingSection>('splash');
   const [isScrolled, setIsScrolled] = useState(false);
@@ -190,9 +194,22 @@ export function App() {
       opts?: { updateHistory?: boolean; transition?: ViewTransitionOptions }
     ) => {
       const updateHistory = opts?.updateHistory !== false;
+      const prevView = viewRef.current;
+      if (prevView === 'gateway' && nextView !== 'gateway') {
+        savedScrollYRef.current = window.scrollY;
+        lastTrackModeRef.current = nextView;
+      } else if (nextView !== 'gateway') {
+        lastTrackModeRef.current = nextView;
+      }
+
       runViewTransition(
         () => {
           setLockingMode(null);
+          if (nextView !== 'gateway') {
+            setActiveEmblemMode(nextView);
+          } else {
+            setLoadDeck(true);
+          }
           setView(nextView);
           document.documentElement.setAttribute('data-flavor', nextView);
           const nextHash = nextView === 'gateway' ? '' : `#${nextView}`;
@@ -261,23 +278,62 @@ export function App() {
     [lockingMode, navigateView]
   );
 
-  const handleReturnToDeck = useCallback(() => {
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || exitingStage2) {
-      navigateView('gateway');
-      return;
-    }
-    setExitingStage2(true);
-    window.setTimeout(() => {
-      setExitingStage2(false);
-      navigateView('gateway');
-      window.requestAnimationFrame(() => {
-        document.getElementById('project-deck')?.scrollIntoView({ behavior: 'instant', block: 'center' });
-      });
-    }, 190);
-  }, [exitingStage2, navigateView]);
+  const handleReturnToDeck = useCallback(
+    (opts?: { updateHistory?: boolean }) => {
+      const returningFrom =
+        viewRef.current !== 'gateway' ? viewRef.current : lastTrackModeRef.current;
+
+      const restoreScrollAndFocus = () => {
+        if (savedScrollYRef.current !== null) {
+          window.scrollTo({ top: savedScrollYRef.current, behavior: 'instant' });
+        } else {
+          document
+            .getElementById('project-deck')
+            ?.scrollIntoView({ behavior: 'instant', block: 'center' });
+        }
+        if (returningFrom) {
+          document
+            .querySelector<HTMLElement>(`[data-gateway-card="${returningFrom}"]`)
+            ?.focus({ preventScroll: true });
+        } else {
+          document.getElementById('deck-heading')?.focus({ preventScroll: true });
+        }
+      };
+
+      if (prefersReducedMotion() || supportsViewTransitions()) {
+        if (returningFrom) {
+          setActiveEmblemMode(returningFrom);
+        }
+        navigateView('gateway', {
+          updateHistory: opts?.updateHistory,
+          transition: {
+            classNames: ['vt-track-to-deck'],
+            afterUpdate: restoreScrollAndFocus,
+            onFinish: () => setActiveEmblemMode(null),
+          },
+        });
+        return;
+      }
+
+      if (exitingStage2) {
+        navigateView('gateway', { updateHistory: opts?.updateHistory });
+        return;
+      }
+      setExitingStage2(true);
+      window.setTimeout(() => {
+        setExitingStage2(false);
+        navigateView('gateway', {
+          updateHistory: opts?.updateHistory,
+          transition: {
+            afterUpdate: () => {
+              window.requestAnimationFrame(restoreScrollAndFocus);
+            },
+          },
+        });
+      }, 190);
+    },
+    [exitingStage2, navigateView]
+  );
 
   useEffect(() => {
     document.documentElement.setAttribute('data-flavor', view);
@@ -346,14 +402,20 @@ export function App() {
   }, [unknownRouteNotice]);
 
   useEffect(() => {
-    const onHashChange = () => {
+    const syncFromLocation = () => {
       const unknown = isUnknownHash(window.location.hash);
       if (unknown) {
         setUnknownRouteNotice(unknown);
-        setView('gateway');
+        navigateView('gateway', { updateHistory: false });
         return;
       }
-      setView(getInitialView());
+      const next = getInitialView();
+      if (next === viewRef.current) return;
+      if (next === 'gateway' && viewRef.current !== 'gateway') {
+        handleReturnToDeck({ updateHistory: false });
+      } else {
+        navigateView(next, { updateHistory: false });
+      }
     };
     const onKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -391,13 +453,15 @@ export function App() {
         });
       }
     };
-    window.addEventListener('hashchange', onHashChange);
+    window.addEventListener('hashchange', syncFromLocation);
+    window.addEventListener('popstate', syncFromLocation);
     window.addEventListener('keydown', onKeyDown);
     return () => {
-      window.removeEventListener('hashchange', onHashChange);
+      window.removeEventListener('hashchange', syncFromLocation);
+      window.removeEventListener('popstate', syncFromLocation);
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [view, cliOpen, overviewOpen, contextMenu, navigateView]);
+  }, [view, cliOpen, overviewOpen, contextMenu, navigateView, handleReturnToDeck]);
 
   /* STAGE 01: LANDING PAGE — SPLASH COVER + OPERATOR DOSSIER + 5-CARD DECK + MISSION LOGS */
   if (view === 'gateway') {

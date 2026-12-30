@@ -1178,7 +1178,9 @@
 }
 
 .vt-deck-to-track::view-transition-old(root),
-.vt-deck-to-track::view-transition-new(root) {
+.vt-deck-to-track::view-transition-new(root),
+.vt-track-to-deck::view-transition-old(root),
+.vt-track-to-deck::view-transition-new(root) {
   animation-duration: 240ms;
   animation-timing-function: var(--ease-out-expo);
 }

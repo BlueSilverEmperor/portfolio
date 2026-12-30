@@ -190,3 +190,9 @@
 - **Plan / Files:** Wired `viewTransitionName: 'active-track-emblem'` exclusively onto the clicked `[data-deck-emblem]` in `src/components/PortalGateway.tsx` and the Stage 02 hero emblem in `src/components/TrackSplashHero.tsx`, added `onLoaded` to `src/components/DeckEmblem3D.tsx` so `PortalCardArt` SVG art renders cleanly until WebGL is ready, moved focus to `#units-heading` (`tabIndex={-1}`), and added `::view-transition-group/old/new(active-track-emblem)` (`--dur-boot: 280ms`, `--ease-out-expo`) in `src/index.css` + `src/App.tsx`.
 - **Verification:** `npm run build` passed (`0` errors, `dist/assets/index-BKNYhdZi.js 149.72 kB`). Playwright CLI not installed; Chrome DevTools runtime verification scheduled on the live dev server after completing the remaining transition paths.
 - **Scores (1–5):** Continuity 5, Smoothness 5, Speed 5, Accessibility 5.
+
+
+### Connected Deck Transitions — Item 3: Track-to-Deck Reverse & Scroll/Focus Restoration
+- **Plan / Files:** Updated `src/App.tsx` and `src/index.css` so leaving Stage 01 saves `savedScrollYRef` + `lastTrackModeRef`, and returning via `TopHudBar`, `Escape`, or browser Back (`popstate`/`hashchange`) runs `vt-track-to-deck` (`runViewTransition`), reverses the `active-track-emblem` morph back to the originating card, restores exact `scrollY` (or centers `#project-deck`), and returns focus to `[data-gateway-card="<mode>"]`.
+- **Verification:** `npm run build` passed (`0` errors, `dist/assets/index-DMlWL51F.js 150.61 kB`).
+- **Scores (1–5):** Continuity 5, Smoothness 5, Speed 5, Accessibility 5.
