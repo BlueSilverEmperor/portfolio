@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Cpu, FileText, Flame, Globe, Orbit, Scan, Shield, Terminal } from 'lucide-react';
 import { FLAVOR_META, FlavorMode, PROFILE, TRACK_ORDER } from '../data/portfolioData';
 import { isPlaceholderHref } from '../utils/links';
+import { preloadGatewayChunk, preloadTrackAssets } from '../utils/preloadTracks';
 
 interface TopHudBarProps {
   mode: FlavorMode;
@@ -65,6 +66,8 @@ export const TopHudBar: React.FC<TopHudBarProps> = ({
           <button
             type="button"
             data-gateway-back
+            onMouseEnter={preloadGatewayChunk}
+            onFocus={preloadGatewayChunk}
             onClick={onReturnGateway}
             className="inline-flex min-h-[44px] items-center gap-1.5 border border-[var(--border-hud)] bg-[var(--bg-card)] px-3 py-1.5 font-mono text-xs font-semibold tracking-wider text-[var(--text-primary)] transition-colors duration-200 hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] active:scale-[0.97] focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)]"
             aria-label="Return to Operator Profile and Project Deck"
@@ -151,6 +154,8 @@ export const TopHudBar: React.FC<TopHudBarProps> = ({
                   type="button"
                   data-quick-toggle={track}
                   aria-pressed={active}
+                  onMouseEnter={() => preloadTrackAssets(track)}
+                  onFocus={() => preloadTrackAssets(track)}
                   onClick={() => onModeChange(track)}
                   className={`relative z-10 min-h-[40px] px-2 py-1 font-semibold tracking-wider transition-colors duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-primary)] sm:px-2.5 ${
                     active

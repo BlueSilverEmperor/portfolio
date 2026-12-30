@@ -16,6 +16,7 @@ import { TopHudBar } from './components/TopHudBar';
 import { TrackSplashHero } from './components/TrackSplashHero';
 import { FLAVOR_META, FlavorMode, PROFILE, PROJECTS_BY_FLAVOR, TRACK_ORDER } from './data/portfolioData';
 import { isPlaceholderHref } from './utils/links';
+import { preloadGatewayChunk } from './utils/preloadTracks';
 import {
   prefersReducedMotion,
   runViewTransition,
@@ -141,6 +142,9 @@ export function App() {
   useEffect(() => {
     setShowSupportingUnits(false);
     setTopBarHover(false);
+    if (view !== 'gateway') {
+      preloadGatewayChunk();
+    }
   }, [view]);
 
   useEffect(() => {

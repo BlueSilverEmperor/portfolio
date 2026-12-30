@@ -1,5 +1,6 @@
 import React, { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { FlavorMode } from '../data/portfolioData';
+import { preloadTrackAssets } from '../utils/preloadTracks';
 import { ContextMenuTarget } from './CardContextMenu';
 import { PortalCardArt } from './PortalCardArt';
 
@@ -341,6 +342,8 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
                 tabIndex={0}
                 data-gateway-card={card.mode}
                 style={cardStyle}
+                onMouseEnter={() => preloadTrackAssets(card.mode)}
+                onFocus={() => preloadTrackAssets(card.mode)}
                 onClick={(e) => {
                   if (longPressFiredRef.current) {
                     longPressFiredRef.current = false;
