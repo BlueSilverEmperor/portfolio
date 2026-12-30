@@ -16,6 +16,7 @@ import { TopHudBar } from './components/TopHudBar';
 import { TrackSplashHero } from './components/TrackSplashHero';
 import { FLAVOR_META, FlavorMode, PROFILE, PROJECTS_BY_FLAVOR } from './data/portfolioData';
 import { isPlaceholderHref } from './utils/links';
+import { runViewTransition, ViewTransitionOptions } from './utils/viewTransition';
 
 const LogoWatermark3D = lazy(() => import('./components/LogoWatermark3D'));
 const PortalGateway = lazy(() => import('./components/PortalGateway'));
@@ -177,19 +178,39 @@ export function App() {
     if (cliOpen) setCliHintDismissed(true);
   }, [cliOpen]);
 
-  const navigateView = useCallback((nextView: PortalView) => {
-    setLockingMode(null);
-    setView(nextView);
-    const nextHash = nextView === 'gateway' ? '' : `#${nextView}`;
-    if (window.location.hash !== nextHash) {
-      window.history.replaceState(
-        null,
-        '',
-        nextHash || window.location.pathname + window.location.search
+  const navigateView = useCallback(
+    (
+      nextView: PortalView,
+      opts?: { updateHistory?: boolean; transition?: ViewTransitionOptions }
+    ) => {
+      const updateHistory = opts?.updateHistory !== false;
+      runViewTransition(
+        () => {
+          setLockingMode(null);
+          setView(nextView);
+          document.documentElement.setAttribute('data-flavor', nextView);
+          const nextHash = nextView === 'gateway' ? '' : `#${nextView}`;
+          if (updateHistory && window.location.hash !== nextHash) {
+            window.history.pushState(
+              null,
+              '',
+              nextHash || window.location.pathname + window.location.search
+            );
+          }
+        },
+        {
+          ...opts?.transition,
+          afterUpdate: () => {
+            if (nextView !== 'gateway') {
+              window.scrollTo({ top: 0, behavior: 'auto' });
+            }
+            opts?.transition?.afterUpdate?.();
+          },
+        }
       );
-    }
-    window.scrollTo({ top: 0, behavior: 'auto' });
-  }, []);
+    },
+    []
+  );
 
   const handleSelectWithLockOn = useCallback(
     (mode: FlavorMode) => {

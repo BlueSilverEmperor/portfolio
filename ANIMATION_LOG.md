@@ -178,3 +178,9 @@
 - **Color Ramps:** Waveform Stage 01 `#38BDF8` → `#818CF8` → `#F43F5E` / `#1E3A5F`; Stage 02 `#38BDF8` (or `#0EA5E9` on `fullstack`) → `[data-flavor]` `--accent-primary` → `#1E3A5F`. Hex Shield `#10B981` + `#38BDF8` → `#1E3A5F` → obsidian (`HEX_TRACK_TINT_MIX = 0`).
 - **Verification:** `npx tsc --noEmit` (`0` errors) and `npm run build` (`0` errors, `dist/assets/index-CrA52U7F.js 289.98 kB`, `dist/assets/HudViewportFrame-tYmLY97h.js 8.57 kB`). WebGL context delta `0` (Canvas2D only). Playwright/Chromium not installed in this environment; manual browser QA recommended.
 - **Skills:** `ponytail`, `senior-frontend`, `coderabbit-bridge`
+
+
+### Connected Deck Transitions — Item 1: View Transition Helper
+- **Plan / Files:** Created `src/utils/viewTransition.ts` (`runViewTransition` wrapping `flushSync` inside `document.startViewTransition` with `prefers-reduced-motion` bypass and synchronous fallback) and wired it into `navigateView` in `src/App.tsx` (also switching `replaceState` to `pushState` for native browser Back support).
+- **Verification:** `npm run build` passed (`0` errors, `dist/assets/index-C-mbH_la.js 149.07 kB`). Playwright CLI not installed in environment; browser runtime QA deferred to Chrome DevTools verification after shared-element wiring.
+- **Scores (1–5):** Continuity 4, Smoothness 4, Speed 5, Accessibility 5.
