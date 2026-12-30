@@ -8,7 +8,6 @@ const DeckCard3D = lazy(() => import('./DeckCard3D'));
 
 interface PortalGatewayProps {
   onSelectProtocol: (mode: FlavorMode) => void;
-  lockingMode?: FlavorMode | null;
   activeEmblemMode?: FlavorMode | null;
   onOpenContextMenu?: (
     target: ContextMenuTarget,
@@ -92,7 +91,6 @@ const DECK_GEOMETRY = [
 
 export const PortalGateway: React.FC<PortalGatewayProps> = ({
   onSelectProtocol,
-  lockingMode = null,
   activeEmblemMode = null,
   onOpenContextMenu,
 }) => {
@@ -200,13 +198,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, [onSelectProtocol]);
 
-  const handleSelect = (mode: FlavorMode, cardEl?: HTMLElement | null) => {
-    if (cardEl && deckRef.current) {
-      const deckRect = deckRef.current.getBoundingClientRect();
-      const cardRect = cardEl.getBoundingClientRect();
-      const dx = deckRect.left + deckRect.width / 2 - (cardRect.left + cardRect.width / 2);
-      cardEl.style.setProperty('--dock-x', `${dx.toFixed(1)}px`);
-    }
+  const handleSelect = (mode: FlavorMode) => {
     onSelectProtocol(mode);
   };
 
@@ -224,7 +216,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
     }
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
-      handleSelect(mode, e.currentTarget);
+      handleSelect(mode);
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
       const next = DECK_CARDS[(idx + 1) % DECK_CARDS.length];
@@ -344,12 +336,12 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
                 style={cardStyle}
                 onMouseEnter={() => preloadTrackAssets(card.mode)}
                 onFocus={() => preloadTrackAssets(card.mode)}
-                onClick={(e) => {
+                onClick={() => {
                   if (longPressFiredRef.current) {
                     longPressFiredRef.current = false;
                     return;
                   }
-                  handleSelect(card.mode, e.currentTarget);
+                  handleSelect(card.mode);
                 }}
                 onContextMenu={(e) => {
                   e.preventDefault();
@@ -427,13 +419,7 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
                   e.currentTarget.style.removeProperty('--emblem-y');
                 }}
                 aria-label={`Initialize ${card.protocolLabel}: ${card.title}`}
-                className={`arc-card group relative flex aspect-[3/4] w-full cursor-pointer flex-col items-center justify-end border border-transparent bg-transparent px-7 pb-12 pt-8 active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] sm:px-8 sm:pb-14 sm:pt-9 lg:pb-16 lg:pt-10 ${
-                    lockingMode === card.mode
-                      ? 'is-locked-on'
-                      : lockingMode
-                      ? 'is-locked-out'
-                      : ''
-                  }`}
+                className="arc-card group relative flex aspect-[3/4] w-full cursor-pointer flex-col items-center justify-end border border-transparent bg-transparent px-7 pb-12 pt-8 active:scale-[0.985] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#38BDF8] sm:px-8 sm:pb-14 sm:pt-9 lg:pb-16 lg:pt-10"
               >
                 {/* Pointer-follow accent edge spotlight */}
                 <div

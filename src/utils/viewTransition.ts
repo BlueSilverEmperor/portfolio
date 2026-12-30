@@ -57,7 +57,11 @@ export function runViewTransition(
   try {
     const startVT = (
       document as Document & {
-        startViewTransition: (cb: () => void) => { finished: Promise<void> };
+        startViewTransition: (cb: () => void) => {
+          finished: Promise<void>;
+          ready?: Promise<void>;
+          updateCallbackDone?: Promise<void>;
+        };
       }
     ).startViewTransition.bind(document);
 
@@ -68,6 +72,8 @@ export function runViewTransition(
       afterUpdate?.();
     });
 
+    transition.ready?.catch(() => {});
+    transition.updateCallbackDone?.catch(() => {});
     transition.finished.then(cleanup, cleanup);
   } catch {
     update();

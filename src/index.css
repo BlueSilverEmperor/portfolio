@@ -56,7 +56,6 @@
   /* Glow Levels */
   --glow-subtle: 0 0 24px var(--accent-primary-soft);
   --glow-accent: 0 0 38px var(--card-glow, rgba(56, 189, 248, 0.45));
-  --glow-lock: 0 0 46px var(--card-glow, rgba(56, 189, 248, 0.55));
 }
 
 [data-flavor='kernel'] {
@@ -410,22 +409,6 @@
   z-index: 30;
 }
 
-/* Portal Boot Transition (280ms) */
-@keyframes portalBoot {
-  from {
-    opacity: 0;
-    transform: scale(0.985) translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-  }
-}
-
-.animate-portal-boot {
-  animation: portalBoot var(--dur-boot) var(--ease-out-expo) both;
-}
-
 /* Staggered entrance (< 350ms, crisp scale-in) */
 @keyframes hudEnter {
   from {
@@ -448,22 +431,6 @@
 
 .animate-hud-enter {
   animation: hudEnter 260ms var(--ease-out-expo) both;
-}
-
-/* Mode switch crossfade + subtle vertical slide (< 350ms) */
-@keyframes modeSwitch {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.animate-mode-switch {
-  animation: modeSwitch var(--dur-switch) var(--ease-out-expo) both;
 }
 
 /* Iteration 2: Splash Intro Sequence */
@@ -625,58 +592,6 @@
     var(--card-glow, rgba(56, 189, 248, 0.24)),
     transparent 70%
   );
-}
-
-/* Iteration 6 & 14: Dock-to-Center Lock-On Selection & Scanline Wipe */
-.arc-card.is-locked-on {
-  transform: translateX(var(--dock-x, 0px)) rotate(0deg) translateY(-24px) scale(1.08) !important;
-  box-shadow: var(--glow-lock) !important;
-  transition:
-    transform 190ms var(--ease-out-expo),
-    box-shadow 190ms var(--ease-out-expo) !important;
-  z-index: 40;
-}
-
-.arc-card.is-locked-out {
-  opacity: 0.12 !important;
-  transform: scale(0.93) !important;
-  transition:
-    opacity 160ms var(--ease-out-expo),
-    transform 160ms var(--ease-out-expo) !important;
-}
-
-.stage-shell.stage-exiting #splash,
-.stage-shell.stage-exiting #operator,
-.stage-shell.stage-exiting #mission-logs {
-  opacity: 0;
-  transition: opacity 180ms var(--ease-out-expo);
-}
-
-.stage-stage2-exiting {
-  opacity: 0;
-  transform: scale(0.982);
-  transition:
-    opacity 190ms var(--ease-out-expo),
-    transform 190ms var(--ease-out-expo);
-  pointer-events: none;
-}
-
-@keyframes scanlineWipe {
-  0% {
-    opacity: 0;
-    transform: translateY(-100%);
-  }
-  30% {
-    opacity: 0.9;
-  }
-  100% {
-    opacity: 0;
-    transform: translateY(100vh);
-  }
-}
-
-.lock-scanline-wipe {
-  animation: scanlineWipe 220ms var(--ease-in-out-quart) both;
 }
 
 /* Iteration 7: Status Badge Pulse & Tag/Link Micro-motion */
@@ -1023,15 +938,12 @@
   .arc-float-4,
   .ring-cw,
   .ring-ccw,
-  .animate-portal-boot,
   .animate-hud-enter,
-  .animate-mode-switch,
   .splash-emblem-in,
   .splash-handle-in,
   .splash-title-in,
   .splash-cta-in,
   .splash-reticle-in,
-  .lock-scanline-wipe,
   .status-pulse,
   .cli-panel-open,
   .cli-panel-close,
@@ -1053,9 +965,7 @@
   ::view-transition-new(*) {
     animation: none !important;
   }
-  .stage-shell,
-  .stage-shell.stage-exiting,
-  .stage-stage2-exiting {
+  .stage-shell {
     transition: none !important;
   }
   .magnetic-btn {

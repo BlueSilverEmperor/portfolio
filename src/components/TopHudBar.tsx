@@ -58,7 +58,9 @@ export const TopHudBar: React.FC<TopHudBarProps> = ({
       className={`fixed inset-x-0 top-0 z-40 border-b border-white/[0.14] bg-[#050811]/45 shadow-[0_8px_32px_rgba(4,7,13,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 ${
         visible
           ? 'translate-y-0 opacity-100 pointer-events-auto'
-          : '-translate-y-full opacity-0 pointer-events-none'
+          : hudMode
+            ? '-translate-y-full opacity-0 pointer-events-none'
+            : '-translate-y-full opacity-0 pointer-events-none focus-within:translate-y-0 focus-within:opacity-100 focus-within:pointer-events-auto'
       }`}
     >
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-2 px-4 py-2 sm:px-6">

@@ -141,8 +141,9 @@ export function App() {
 
   useEffect(() => {
     setShowSupportingUnits(false);
-    setTopBarHover(false);
-    if (view !== 'gateway') {
+    if (view === 'gateway') {
+      setTopBarHover(false);
+    } else {
       preloadGatewayChunk();
     }
   }, [view]);
@@ -175,13 +176,11 @@ export function App() {
   const [bgPressPos, setBgPressPos] = useState<{ x: number; y: number } | null>(null);
   const bgPressTimerRef = useRef<number | null>(null);
   const bgPressStartRef = useRef<{ x: number; y: number } | null>(null);
-  const [lockingMode, setLockingMode] = useState<FlavorMode | null>(null);
   const [activeEmblemMode, setActiveEmblemMode] = useState<FlavorMode | null>(null);
   const savedScrollYRef = useRef<number | null>(null);
   const lastTrackModeRef = useRef<FlavorMode | null>(null);
   const viewRef = useRef<PortalView>(view);
   viewRef.current = view;
-  const [exitingStage2, setExitingStage2] = useState(false);
   const [activeSection, setActiveSection] = useState<LandingSection>('splash');
   const [isScrolled, setIsScrolled] = useState(false);
   const [unknownRouteNotice, setUnknownRouteNotice] = useState<string | null>(() =>
@@ -227,7 +226,6 @@ export function App() {
 
       runViewTransition(
         () => {
-          setLockingMode(null);
           if (nextView !== 'gateway') {
             setActiveEmblemMode(nextView);
           } else {
@@ -259,47 +257,25 @@ export function App() {
     []
   );
 
-  const handleSelectWithLockOn = useCallback(
+  const handleSelectTrack = useCallback(
     (mode: FlavorMode) => {
-      if (prefersReducedMotion()) {
-        setActiveEmblemMode(mode);
-        navigateView(mode, {
-          transition: {
-            afterUpdate: () =>
-              document.getElementById('units-heading')?.focus({ preventScroll: true }),
-          },
-        });
-        return;
-      }
-
-      if (supportsViewTransitions()) {
+      if (supportsViewTransitions() && !prefersReducedMotion()) {
         const deckEl = document.querySelector<HTMLElement>(`[data-deck-emblem="${mode}"]`);
         if (deckEl) {
           deckEl.style.viewTransitionName = 'active-track-emblem';
         }
-        setActiveEmblemMode(mode);
-        navigateView(mode, {
-          transition: {
-            classNames: ['vt-deck-to-track'],
-            afterUpdate: () => {
-              document.getElementById('units-heading')?.focus({ preventScroll: true });
-            },
+      }
+      setActiveEmblemMode(mode);
+      navigateView(mode, {
+        transition: {
+          classNames: ['vt-deck-to-track'],
+          afterUpdate: () => {
+            document.getElementById('units-heading')?.focus({ preventScroll: true });
           },
-        });
-        return;
-      }
-
-      if (lockingMode) {
-        navigateView(mode);
-        return;
-      }
-      document.documentElement.setAttribute('data-flavor', mode);
-      setLockingMode(mode);
-      window.setTimeout(() => {
-        navigateView(mode);
-      }, 220);
+        },
+      });
     },
-    [lockingMode, navigateView]
+    [navigateView]
   );
 
   const handleReturnToDeck = useCallback(
@@ -324,39 +300,19 @@ export function App() {
         }
       };
 
-      if (prefersReducedMotion() || supportsViewTransitions()) {
-        if (returningFrom) {
-          setActiveEmblemMode(returningFrom);
-        }
-        navigateView('gateway', {
-          updateHistory: opts?.updateHistory,
-          transition: {
-            classNames: ['vt-track-to-deck'],
-            afterUpdate: restoreScrollAndFocus,
-            onFinish: () => setActiveEmblemMode(null),
-          },
-        });
-        return;
+      if (returningFrom) {
+        setActiveEmblemMode(returningFrom);
       }
-
-      if (exitingStage2) {
-        navigateView('gateway', { updateHistory: opts?.updateHistory });
-        return;
-      }
-      setExitingStage2(true);
-      window.setTimeout(() => {
-        setExitingStage2(false);
-        navigateView('gateway', {
-          updateHistory: opts?.updateHistory,
-          transition: {
-            afterUpdate: () => {
-              window.requestAnimationFrame(restoreScrollAndFocus);
-            },
-          },
-        });
-      }, 190);
+      navigateView('gateway', {
+        updateHistory: opts?.updateHistory,
+        transition: {
+          classNames: ['vt-track-to-deck'],
+          afterUpdate: restoreScrollAndFocus,
+          onFinish: () => setActiveEmblemMode(null),
+        },
+      });
     },
-    [exitingStage2, navigateView]
+    [navigateView]
   );
 
   const handleNavigateFromCli = useCallback(
@@ -365,12 +321,12 @@ export function App() {
       if (next === 'gateway') {
         handleReturnToDeck();
       } else if (viewRef.current === 'gateway') {
-        handleSelectWithLockOn(next);
+        handleSelectTrack(next);
       } else {
         navigateView(next);
       }
     },
-    [handleReturnToDeck, handleSelectWithLockOn, navigateView]
+    [handleReturnToDeck, handleSelectTrack, navigateView]
   );
 
   useEffect(() => {
@@ -559,8 +515,7 @@ export function App() {
             <LongPressRing x={bgPressPos.x} y={bgPressPos.y} durationMs={450} />
           )}
           <div
-            className={`stage-shell relative z-10 ${overviewOpen ? 'stage-minimised' : ''} ${lockingMode ? 'stage-exiting' : ''
-              }`}
+            className={`stage-shell relative z-10 ${overviewOpen ? 'stage-minimised' : ''}`}
           >
             <header
               className={`fixed inset-x-0 top-0 z-40 border-b border-white/[0.14] bg-[#04070D]/45 shadow-[0_8px_32px_rgba(4,7,13,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 ${topBarHover && !hudMode
@@ -770,8 +725,7 @@ export function App() {
                     }
                   >
                     <PortalGateway
-                      onSelectProtocol={handleSelectWithLockOn}
-                      lockingMode={lockingMode}
+                      onSelectProtocol={handleSelectTrack}
                       activeEmblemMode={activeEmblemMode}
                       onOpenContextMenu={(target, x, y, opener) =>
                         setContextMenu({ target, x, y, opener })
@@ -790,13 +744,6 @@ export function App() {
               <AffiliationsAndLogs />
             </main>
 
-            {lockingMode && (
-              <div
-                className="lock-scanline-wipe pointer-events-none fixed inset-x-0 top-0 z-50 h-24 bg-gradient-to-b from-transparent via-[#38BDF8]/40 to-transparent"
-                aria-hidden="true"
-              />
-            )}
-
             <FooterComms mode="cybersec" />
           </div>
 
@@ -811,14 +758,14 @@ export function App() {
                 });
               }, 60);
             }}
-            onSelectTrack={handleSelectWithLockOn}
+            onSelectTrack={handleSelectTrack}
             onOpenCli={() => setCliOpen(true)}
           />
 
           <CardContextMenu
             menu={contextMenu}
             onClose={() => setContextMenu(null)}
-            onOpenTrack={handleSelectWithLockOn}
+            onOpenTrack={handleSelectTrack}
             onViewInCli={(track) => {
               setCliPendingCmd(`projects ${track}`);
               setCliOpen(true);
@@ -861,8 +808,7 @@ export function App() {
       />
       <div
         key={mode}
-        className={`hud-backdrop animate-portal-boot min-h-screen text-[var(--text-primary)] ${exitingStage2 ? 'stage-stage2-exiting' : ''
-          }`}
+        className="hud-backdrop min-h-screen text-[var(--text-primary)]"
       >
         <Suspense fallback={null}>
           <LogoWatermark3D
@@ -894,7 +840,7 @@ export function App() {
               );
               return (
                 <div className="space-y-6">
-                  <div className="animate-mode-switch grid grid-cols-1 gap-4 md:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
                     {primaryProjects.map((project, index) => (
                       <ProjectCard
                         key={project.id}
@@ -955,7 +901,7 @@ export function App() {
         <CardContextMenu
           menu={contextMenu}
           onClose={() => setContextMenu(null)}
-          onOpenTrack={handleSelectWithLockOn}
+          onOpenTrack={handleSelectTrack}
           onViewInCli={(track) => {
             setCliPendingCmd(`projects ${track}`);
             setCliOpen(true);

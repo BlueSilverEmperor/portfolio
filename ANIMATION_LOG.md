@@ -220,3 +220,16 @@
 - **Plan / Files:** Added `closeTimerRef` + `closingRef` cancellation/re-open safety and shortened exit durations below entry durations across `src/components/TerminalCli.tsx` (`220ms` open / `130ms` close), `src/components/CardContextMenu.tsx` (`140ms` open / `90ms` close), `src/components/MissionControlOverlay.tsx` (`380ms` open / `190ms` close), and `src/index.css`.
 - **Verification:** `npm run build` passed (`0` errors, `dist/assets/index-DoCFLlcd.js 152.69 kB`).
 - **Scores (1–5):** Continuity 5, Smoothness 5, Speed 5, Accessibility 5.
+
+
+### Connected Deck Transitions — Item 8: Redundant Lock-On/Scanline/Boot Removal & Browser QA
+- **Plan / Files:** Removed `lockingMode`, `exitingStage2`, `is-locked-on`, `is-locked-out`, `--dock-x`, `.lock-scanline-wipe`, `.animate-portal-boot`, and `.animate-mode-switch` from `src/App.tsx`, `src/components/PortalGateway.tsx`, and `src/index.css`. Caught and fixed `transition.ready`/`updateCallbackDone` `AbortError` promise rejections on rapid switches in `src/utils/viewTransition.ts`, kept `topBarHover` intact across Stage 02 track switches in `src/App.tsx`, and added `:focus-within` reveal to `src/components/TopHudBar.tsx`.
+- **Verification:** `npm run build` passed (`0` errors, `dist/assets/index-BKAxtjcW.css 56.25 kB`, `dist/assets/index-DzaSl9Nc.js 152.02 kB`). Playwright CLI not installed in environment (`No new dependencies`); verified in live Chrome via Chrome DevTools (`browser` subagent) at `http://localhost:5173/`:
+  - `1440×900` & `390×844`: `0` horizontal overflow.
+  - Deck -> `#kernel` (`Enter`): `#units-heading` focused, `0` blank frames.
+  - Rapid `Cybersec -> Asura -> Fullstack`: `TopHudBar` `:focus-within` revealed, `[data-flavor]` updated, `0` `AbortError` rejections.
+  - `Escape` & Browser Back: restored `#project-deck` scroll position and card focus; Back navigated `#fullstack -> #asura`.
+  - CLI `` ` `` -> `open spatial`: closed CLI first and transitioned cleanly to `#spatial`.
+  - `prefers-reduced-motion: reduce`: switched `#asura -> #spatial` instantaneously with `0` new console errors.
+  - Pre-existing `<path> attribute d: Expected number, "… tc0.2,0,0.4-0.2,0…"` logged on initial load (unrelated to transition changes).
+- **Scores (1–5):** Continuity 5, Smoothness 5, Speed 5, Accessibility 5.
