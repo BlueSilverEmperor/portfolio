@@ -1184,3 +1184,80 @@
   animation-duration: 240ms;
   animation-timing-function: var(--ease-out-expo);
 }
+
+/* Hold TopHudBar completely still during track-to-track switches */
+::view-transition-group(top-hud-bar) {
+  z-index: 70;
+  animation: none;
+}
+
+::view-transition-old(top-hud-bar),
+::view-transition-new(top-hud-bar) {
+  animation: none;
+}
+
+/* Disable emblem morph during track-to-track horizontal slide */
+.vt-track-next [style*='active-track-emblem'],
+.vt-track-prev [style*='active-track-emblem'] {
+  view-transition-name: none !important;
+}
+
+@keyframes vtSlideOutLeft {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+  }
+}
+
+@keyframes vtSlideInRight {
+  from {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes vtSlideOutRight {
+  from {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    opacity: 0;
+    transform: translate3d(28px, 0, 0);
+  }
+}
+
+@keyframes vtSlideInLeft {
+  from {
+    opacity: 0;
+    transform: translate3d(-28px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.vt-track-next::view-transition-old(root) {
+  animation: vtSlideOutLeft var(--dur-switch) var(--ease-out-expo) both;
+}
+
+.vt-track-next::view-transition-new(root) {
+  animation: vtSlideInRight var(--dur-switch) var(--ease-out-expo) both;
+}
+
+.vt-track-prev::view-transition-old(root) {
+  animation: vtSlideOutRight var(--dur-switch) var(--ease-out-expo) both;
+}
+
+.vt-track-prev::view-transition-new(root) {
+  animation: vtSlideInLeft var(--dur-switch) var(--ease-out-expo) both;
+}

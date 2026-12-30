@@ -14,7 +14,7 @@ import { SplashCover } from './components/SplashCover';
 import { TerminalCli } from './components/TerminalCli';
 import { TopHudBar } from './components/TopHudBar';
 import { TrackSplashHero } from './components/TrackSplashHero';
-import { FLAVOR_META, FlavorMode, PROFILE, PROJECTS_BY_FLAVOR } from './data/portfolioData';
+import { FLAVOR_META, FlavorMode, PROFILE, PROJECTS_BY_FLAVOR, TRACK_ORDER } from './data/portfolioData';
 import { isPlaceholderHref } from './utils/links';
 import {
   prefersReducedMotion,
@@ -202,6 +202,25 @@ export function App() {
         lastTrackModeRef.current = nextView;
       }
 
+      let autoClasses = opts?.transition?.classNames ?? [];
+      let autoAfterUpdate = opts?.transition?.afterUpdate;
+      if (
+        prevView !== 'gateway' &&
+        nextView !== 'gateway' &&
+        prevView !== nextView &&
+        autoClasses.length === 0
+      ) {
+        const dirClass =
+          TRACK_ORDER.indexOf(nextView) > TRACK_ORDER.indexOf(prevView)
+            ? 'vt-track-next'
+            : 'vt-track-prev';
+        autoClasses = [dirClass];
+        autoAfterUpdate = () => {
+          document.getElementById('units-heading')?.focus({ preventScroll: true });
+          opts?.transition?.afterUpdate?.();
+        };
+      }
+
       runViewTransition(
         () => {
           setLockingMode(null);
@@ -223,11 +242,12 @@ export function App() {
         },
         {
           ...opts?.transition,
+          classNames: autoClasses,
           afterUpdate: () => {
             if (nextView !== 'gateway') {
               window.scrollTo({ top: 0, behavior: 'auto' });
             }
-            opts?.transition?.afterUpdate?.();
+            autoAfterUpdate?.();
           },
         }
       );

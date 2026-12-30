@@ -196,3 +196,9 @@
 - **Plan / Files:** Updated `src/App.tsx` and `src/index.css` so leaving Stage 01 saves `savedScrollYRef` + `lastTrackModeRef`, and returning via `TopHudBar`, `Escape`, or browser Back (`popstate`/`hashchange`) runs `vt-track-to-deck` (`runViewTransition`), reverses the `active-track-emblem` morph back to the originating card, restores exact `scrollY` (or centers `#project-deck`), and returns focus to `[data-gateway-card="<mode>"]`.
 - **Verification:** `npm run build` passed (`0` errors, `dist/assets/index-DMlWL51F.js 150.61 kB`).
 - **Scores (1–5):** Continuity 5, Smoothness 5, Speed 5, Accessibility 5.
+
+
+### Connected Deck Transitions — Item 4: Track-to-Track Directional Slide
+- **Plan / Files:** Pinned `TopHudBar` (`src/components/TopHudBar.tsx`) with `viewTransitionName: 'top-hud-bar'` (`animation: none`, `z-index: 70`), added `TRACK_ORDER` index comparison in `src/App.tsx` (`vt-track-next` / `vt-track-prev`), and added directional `translate3d(±28px, 0, 0)` + `opacity` keyframes (`--dur-switch: 250ms`, `--ease-out-expo`) in `src/index.css` while disabling emblem morph during track-to-track switches.
+- **Verification:** `npm run build` passed (`0` errors, `dist/assets/index-BUHkBSO-.js 151.04 kB`).
+- **Scores (1–5):** Continuity 5, Smoothness 5, Speed 5, Accessibility 5.

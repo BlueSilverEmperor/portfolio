@@ -53,6 +53,7 @@ export const TopHudBar: React.FC<TopHudBarProps> = ({
 
   return (
     <header
+      style={{ viewTransitionName: 'top-hud-bar' }}
       className={`fixed inset-x-0 top-0 z-40 border-b border-white/[0.14] bg-[#050811]/45 shadow-[0_8px_32px_rgba(4,7,13,0.45),inset_0_1px_0_rgba(255,255,255,0.08)] backdrop-blur-xl backdrop-saturate-150 transition-all duration-300 ${
         visible
           ? 'translate-y-0 opacity-100 pointer-events-auto'
