@@ -58,7 +58,7 @@ A production-ready **Operator-First 5-Card Hard-Surface Command Deck Portfolio**
 | `src/index.css` | Theme CSS variables (`[data-flavor='...']`), unified type/spacing/border/glow tokens, `.hud-surface-chamfer`, `.hud-backdrop::before` drift, `.reveal`, astrolabe/deck/CLI/context-menu keyframes, and `prefers-reduced-motion` overrides |
 | `src/components/SplashCover.tsx` | Minimalist Mecha-HUD Splash (`#splash`) with staggered intro, computed telemetry pills (`tabular-nums`), `IntersectionObserver`-gated Scroll Craft `rAF`, and conditional `will-change-transform` |
 | `src/components/HeroBento.tsx` | Stage 01 Operator Dossier, role positioning, 3-col info grid with `useCountUp` stats, one-click copy Phone/Email, primary actions (`Resume`, `GitHub`, `LinkedIn`), and Community & Leadership |
-| `src/components/PortalGateway.tsx` | Stage 01 5-card semicircular project deck, scroll-linked `--deck-progress` fan-out & SVG draw, `pointer: fine` `±4deg` tilt & edge spotlight, dock-to-center lock-on, right-click/`Shift+F10`/long-press `CardContextMenu`, and keyboard shortcuts (`1–5`, arrows, `Enter`/`Space`) |
+| `src/components/PortalGateway.tsx` | Stage 01 5-card semicircular project deck, scroll-linked `--deck-progress` fan-out & SVG draw, `pointer: fine` `±4deg` tilt & edge spotlight, shared `active-track-emblem` View Transition + hover/focus chunk preloading, right-click/`Shift+F10`/long-press `CardContextMenu`, and keyboard shortcuts (`1–5`, arrows, `Enter`/`Space`) |
 | `src/components/PortalCardArt.tsx` | Hard-surface anime-mecha SVG emblems (no wings): stepped bezel, rail clamps, servo locks, split-ring astrolabe, and center sigils |
 | `src/components/AffiliationsAndLogs.tsx` | Stage 01 Verified Milestones & Mission Logs grid with `60ms` staggered `.reveal` |
 | `src/components/TopHudBar.tsx` | Scroll-revealed fixed frosted-glass Stage 02 HUD bar (`bg-[#050811]/45 backdrop-blur-xl`) with `[ ← OPERATOR & DECK ]`, `>_ CLI` trigger, and 5-tab quick-switcher with sliding `.tab-underline` |
@@ -73,10 +73,10 @@ A production-ready **Operator-First 5-Card Hard-Surface Command Deck Portfolio**
 | `src/components/DeckEmblem3D.tsx` | Lazy-loaded Three.js `GLTFLoader` renderer for the 5 track `.glb` emblems (`IntersectionObserver`-paused, scroll Z-rotation, `pointer: fine` tilt) |
 | `src/components/TrackSplashHero.tsx` | Stage 02 asymmetric 2-column track landing hero with Blender 3D emblem, `rAF` Scroll Craft, and `#track-units` scroll CTA |
 | `src/components/ProjectCard.tsx` | Tactical unit card with `useInView` `.reveal` (`70ms` stagger), optional chamfered media slot (`project.media`), pointer spotlight, `1px` corner reticles, `.status-pulse`, `+N` truncated tags, `500ms` long-press launch + `LongPressRing`, and `CardContextMenu` support |
-| `src/components/CardContextMenu.tsx` | Portal HUD context menu (`140ms` open / `100ms` close) showing computed track/project stats and quick actions (`[ Open track ]`, `[ Copy link ]`, `[ View in CLI ]`, `[ Open repo ]`) |
+| `src/components/CardContextMenu.tsx` | Portal HUD context menu (`140ms` open / `90ms` interruptible close) showing computed track/project stats and quick actions (`[ Open track ]`, `[ Copy link ]`, `[ View in CLI ]`, `[ Open repo ]`) |
 | `src/components/AsuraSystemView.tsx` | Stage 02 `#asura` inline-SVG 4-node topology (`ASURA-01..04`), data-flow packets, keyboard/hover inspection panel, 2x2 subsystem cards, and Citadel Suite relationship block |
 | `src/components/LongPressRing.tsx` | Portal HUD progress ring (`500ms` card / `450ms` background, `transform`/`opacity`-only, cancellable) |
-| `src/components/TerminalCli.tsx` | Interactive Tactical CLI overlay with `220ms`/`160ms` open/close animations, `18ms`/line skippable typewriter output, `.cli-caret`, `Tab` autocomplete, and command history |
+| `src/components/TerminalCli.tsx` | Interactive Tactical CLI overlay with `220ms`/`130ms` interruptible open/close animations, `18ms`/line skippable typewriter output, `.cli-caret`, `Tab` autocomplete, and command history |
 | `src/components/FooterComms.tsx` | Footer comms terminal with direct contact & profile links |
 
 ---

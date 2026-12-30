@@ -233,3 +233,17 @@
   - `prefers-reduced-motion: reduce`: switched `#asura -> #spatial` instantaneously with `0` new console errors.
   - Pre-existing `<path> attribute d: Expected number, "… tc0.2,0,0.4-0.2,0…"` logged on initial load (unrelated to transition changes).
 - **Scores (1–5):** Continuity 5, Smoothness 5, Speed 5, Accessibility 5.
+
+
+### View Transitions QA & Dead-Code Cleanup (Checks 1–11)
+- **Check 1 (Fixed & Verified):** Fixed 3 `Escape` layer-isolation bugs: (a) `App.tsx` now guards `cliOpen || contextMenu || overviewOpen` before returning to deck; (b) `TerminalCli.tsx` attaches capture-phase `Escape` when open and stops propagation; (c) `CardContextMenu.tsx` stops propagation on `Escape`; (d) `AsuraSystemView.tsx` changed `<svg role="img">` to `role="group"` so `ASURA-01..04` nodes are exposed in the accessibility tree. Re-tested in Chrome DevTools: 1st `Escape` closes only CLI / Context Menu / Asura panel; 2nd `Escape` returns to deck.
+- **Checks 2–9 (Verified in Chrome DevTools):**
+  - Check 2 (Back/Forward rapid & mid-transition): `#asura -> #cybersec -> #kernel` Back x2 and Forward `#kernel -> #cybersec` agreed on view, URL hash, and `scrollTop = 0`.
+  - Check 3 (Rapid tab switching): `Kernel -> Cybersec -> Asura -> Fullstack -> Spatial` completed cleanly with `0` `AbortError`s and `0` WebGL warnings (DOM `style` script check not run due to `evaluate_script` MCP policy).
+  - Checks 4–5 (Cold/Slow 3G/Touch `390×844` + SVG→WebGL swap): `PortalCardArt` SVG rendered immediately with no blank emblem or layout jump on `DeckEmblem3D` swap.
+  - Check 6 (Focus): `#units-heading` focused on entry; originating `[data-gateway-card]` focused on return.
+  - Check 7 (CLI `open`): `open asura` and `open home` closed CLI first and ran unified transitions.
+  - Check 8 (Reduced motion / unsupported VT): `prefers-reduced-motion: reduce` verified instantaneous in Chrome DevTools; unsupported `startViewTransition` branch verified by static inspection of `viewTransition.ts` (not runtime-emulated in Firefox).
+  - Check 9 (Mobile `390×844`): `0` horizontal overflow and no clipped emblem.
+- **Check 10 (Fixed):** Removed dead `animate-mode-switch` class from `AsuraSystemView.tsx` and unused `--ease-in-out-quart` token from `index.css`; `npm run build` passed (`0` errors, `dist/assets/index-pOtlRWBe.css 56.20 kB`, `dist/assets/index-C9kimX15.js 152.23 kB`).
+- **Check 11 (Fixed):** Updated `CONTEXT.md` `CardContextMenu` (`90ms` close), `TerminalCli` (`130ms` close), and `PortalGateway` descriptions to match code.
