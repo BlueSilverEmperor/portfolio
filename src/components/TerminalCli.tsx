@@ -1,14 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Terminal, X } from 'lucide-react';
-import {
-  AFFILIATIONS,
-  FLAVOR_META,
-  FlavorMode,
-  MISSION_LOGS,
-  PROFILE,
-  PROJECTS_BY_FLAVOR,
-  TRACK_ORDER,
-} from '../data/portfolioData';
+import { FlavorMode } from '../data/portfolioData';
+import { completePath, formatPromptPath, HOME_DIR } from '../utils/cliFs';
+import { ALL_CLI_COMMANDS, executeCommandLine } from '../utils/cliParser';
 
 export type CliTargetView = 'gateway' | FlavorMode;
 
@@ -22,52 +16,68 @@ interface TerminalCliProps {
 }
 
 interface TerminalLine {
-  id: number;
+  id: string;
   kind: 'cmd' | 'out' | 'accent' | 'err';
   text: string;
 }
 
-const COMMANDS = [
-  'help',
-  'whoami',
-  'ls',
-  'tracks',
-  'open',
-  'cd',
-  'projects',
-  'logs',
-  'contact',
-  'clear',
-  'exit',
+let nextLineSeq = 1;
+function makeLineId(): string {
+  return `cli-${Date.now()}-${nextLineSeq++}`;
+}
+
+// Persist terminal session (cwd, history, scrollback) in memory until page reload
+let persistedCwd = HOME_DIR;
+let persistedHistory: string[] = [];
+let persistedLines: TerminalLine[] = [
+  {
+    id: 'cli-boot-1',
+    kind: 'accent',
+    text: 'BLUESILVEREMPEROR // LINUX SHELL — Type "help" or "ls" to explore.',
+  },
 ];
+
+function longestCommonPrefix(items: string[]): string {
+  if (items.length === 0) return '';
+  let prefix = items[0];
+  for (let i = 1; i < items.length; i++) {
+    while (!items[i].startsWith(prefix) && prefix.length > 0) {
+      prefix = prefix.slice(0, -1);
+    }
+  }
+  return prefix;
+}
 
 export const TerminalCli: React.FC<TerminalCliProps> = ({
   isOpen,
   onClose,
-  currentView,
   onNavigate,
   pendingCommand = null,
   onConsumePendingCommand,
 }) => {
   const [input, setInput] = useState('');
-  const [history, setHistory] = useState<string[]>([]);
+  const [cwd, setCwd] = useState<string>(persistedCwd);
+  const [history, setHistory] = useState<string[]>(persistedHistory);
   const [historyIdx, setHistoryIdx] = useState<number>(-1);
   const [closing, setClosing] = useState(false);
-  const [queue, setQueue] = useState<TerminalLine[]>([]);
-  const [lines, setLines] = useState<TerminalLine[]>([
-    {
-      id: 1,
-      kind: 'accent',
-      text: 'BLUESILVEREMPEROR // TACTICAL SHELL v2.0 — Type "help" for commands.',
-    },
-  ]);
+  const [lines, setLines] = useState<TerminalLine[]>(persistedLines);
 
   const inputRef = useRef<HTMLInputElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const nextIdRef = useRef(2);
-
   const closeTimerRef = useRef<number | null>(null);
   const closingRef = useRef(false);
+  const draftInputRef = useRef('');
+  const lastTabStateRef = useRef<string | null>(null);
+
+  const promptStr = `visitor@sridhar:${formatPromptPath(cwd)}$`;
+
+  const syncLines = useCallback((updater: (prev: TerminalLine[]) => TerminalLine[]) => {
+    setLines((prev) => {
+      const next = updater(prev);
+      persistedLines = next;
+      return next;
+    });
+  }, []);
 
   const requestClose = useCallback(
     (after?: () => void) => {
@@ -124,185 +134,142 @@ export const TerminalCli: React.FC<TerminalCliProps> = ({
     };
   }, [isOpen, requestClose]);
 
-  // Skippable typewriter queue
-  useEffect(() => {
-    if (queue.length === 0) return;
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced) {
-      setLines((prev) => [...prev, ...queue]);
-      setQueue([]);
-      return;
-    }
-    const timer = window.setTimeout(() => {
-      setLines((prev) => [...prev, queue[0]]);
-      setQueue((prev) => prev.slice(1));
-    }, 18);
-    return () => window.clearTimeout(timer);
-  }, [queue]);
+  const executeCommand = useCallback(
+    (raw: string) => {
+      const trimmed = raw.trim();
+      const promptLine: TerminalLine = {
+        id: makeLineId(),
+        kind: 'cmd',
+        text: `${promptStr} ${raw}`,
+      };
+
+      if (!trimmed) {
+        syncLines((prev) => [...prev, promptLine]);
+        return;
+      }
+
+      const nextHistory = [...persistedHistory, trimmed];
+      persistedHistory = nextHistory;
+      setHistory(nextHistory);
+      setHistoryIdx(-1);
+      draftInputRef.current = '';
+
+      const result = executeCommandLine(trimmed, {
+        cwd: persistedCwd,
+        history: nextHistory,
+      });
+
+      const stamped = result.lines.map((entry) => ({
+        ...entry,
+        id: makeLineId(),
+      }));
+
+      let shouldClear = false;
+      let shouldExit = false;
+      let navView: CliTargetView | null = null;
+
+      for (const eff of result.effects) {
+        if (eff.type === 'clear') {
+          shouldClear = true;
+        } else if (eff.type === 'exit') {
+          shouldExit = true;
+        } else if (eff.type === 'cd') {
+          persistedCwd = eff.nextCwd;
+          setCwd(eff.nextCwd);
+        } else if (eff.type === 'navigate') {
+          navView = eff.view;
+        } else if (eff.type === 'external') {
+          window.open(eff.href, '_blank', 'noopener,noreferrer');
+        }
+      }
+
+      if (shouldClear) {
+        persistedLines = [];
+        setLines([]);
+      } else {
+        syncLines((prev) => [...prev, promptLine, ...stamped]);
+      }
+
+      if (navView !== null) {
+        const targetView = navView;
+        requestClose(() => onNavigate(targetView));
+      } else if (shouldExit) {
+        requestClose();
+      }
+    },
+    [onNavigate, promptStr, requestClose, syncLines]
+  );
 
   useEffect(() => {
     if (isOpen && pendingCommand) {
       executeCommand(pendingCommand);
       onConsumePendingCommand?.();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [isOpen, pendingCommand]);
-
-  const flushQueue = useCallback(() => {
-    if (queue.length > 0) {
-      setLines((prev) => [...prev, ...queue]);
-      setQueue([]);
-    }
-  }, [queue]);
+  }, [isOpen, pendingCommand, executeCommand, onConsumePendingCommand]);
 
   useEffect(() => {
     if (scrollRef.current) {
       scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
     }
-  }, [lines, isOpen]);
+  }, [lines, isOpen, input]);
 
   if (!isOpen && !closing) return null;
 
-  const appendLines = (entries: Omit<TerminalLine, 'id'>[]) => {
-    const stamped = entries.map((entry) => ({ ...entry, id: nextIdRef.current++ }));
-    const reduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || stamped.length <= 1) {
-      setLines((prev) => [...prev, ...stamped]);
+  const handleTabComplete = () => {
+    const val = input;
+    const caret = inputRef.current?.selectionStart ?? val.length;
+    const beforeCaret = val.slice(0, caret);
+    const afterCaret = val.slice(caret);
+
+    // Find start of current word (respecting spaces outside quotes simply)
+    const lastSpace = beforeCaret.lastIndexOf(' ');
+    const isFirstWord = lastSpace === -1;
+    const token = isFirstWord ? beforeCaret : beforeCaret.slice(lastSpace + 1);
+    const head = isFirstWord ? '' : beforeCaret.slice(0, lastSpace + 1);
+
+    let candidates: string[] = [];
+    let replacePrefix = head;
+
+    if (isFirstWord) {
+      candidates = ALL_CLI_COMMANDS.filter((c) => c.startsWith(token.toLowerCase()));
     } else {
-      // Show prompt immediately, stream response lines
-      setLines((prev) => [...prev, stamped[0]]);
-      setQueue((prev) => [...prev, ...stamped.slice(1)]);
+      const { basePrefix, matches } = completePath(cwd, token);
+      replacePrefix = head + basePrefix;
+      candidates = matches.map((m) => (m.isDir ? `${m.label}/` : m.label));
     }
-  };
 
-  const executeCommand = (raw: string) => {
-    flushQueue();
-    const trimmed = raw.trim();
-    if (!trimmed) return;
-
-    setHistory((prev) => [trimmed, ...prev]);
-    setHistoryIdx(-1);
-
-    const [cmdRaw, ...args] = trimmed.split(/\s+/);
-    const cmd = cmdRaw.toLowerCase();
-    const arg = args[0]?.toLowerCase();
-
-    const promptPrefix = `sridhar@deck:${currentView}$ ${trimmed}`;
-
-    if (cmd === 'clear') {
-      setQueue([]);
-      setLines([]);
+    if (candidates.length === 0) {
+      lastTabStateRef.current = null;
       return;
     }
 
-    if (cmd === 'exit' || cmd === 'quit') {
-      requestClose();
+    if (candidates.length === 1) {
+      lastTabStateRef.current = null;
+      const suffix = candidates[0].endsWith('/') ? '' : ' ';
+      const nextVal = `${replacePrefix}${candidates[0]}${suffix}${afterCaret}`;
+      setInput(nextVal);
       return;
     }
 
-    const out: Omit<TerminalLine, 'id'>[] = [{ kind: 'cmd', text: promptPrefix }];
-
-    if (cmd === 'help') {
-      out.push(
-        { kind: 'accent', text: 'AVAILABLE COMMANDS:' },
-        { kind: 'out', text: '  whoami              Operator profile, education & NMIT clubs' },
-        { kind: 'out', text: '  ls | tracks         List all 5 protocol tracks' },
-        { kind: 'out', text: '  open <track|home>   Boot into kernel|cybersec|asura|fullstack|spatial|home' },
-        { kind: 'out', text: '  projects [track]    List project units for a track (or current view)' },
-        { kind: 'out', text: '  logs                Show verified milestones & mission logs' },
-        { kind: 'out', text: '  contact             Show phone, email, GitHub & LinkedIn' },
-        { kind: 'out', text: '  clear | exit        Clear output or close terminal' },
-        { kind: 'accent', text: 'CARD CONTEXT MENU:' },
-        { kind: 'out', text: '  Right-click or Shift+F10 on any deck/project card for stats & actions' }
-      );
-    } else if (cmd === 'whoami') {
-      out.push(
-        { kind: 'accent', text: `${PROFILE.name} (${PROFILE.handle})` },
-        { kind: 'out', text: `${PROFILE.degree} — ${PROFILE.institution} (${PROFILE.expectedGraduation})` },
-        { kind: 'accent', text: 'COMMUNITY & LEADERSHIP:' },
-        ...AFFILIATIONS.map((a) => ({
-          kind: 'out' as const,
-          text: `  [${a.code}] ${a.role} — ${a.organization} (${a.period})`,
-        }))
-      );
-    } else if (cmd === 'ls' || cmd === 'tracks') {
-      out.push({ kind: 'accent', text: '05 REGISTERED PROTOCOL DECKS:' });
-      TRACK_ORDER.forEach((t, idx) => {
-        const meta = FLAVOR_META[t];
-        out.push({
-          kind: 'out',
-          text: `  0${idx + 1}  ${t.padEnd(10, ' ')}  ${meta.code}`,
-        });
-      });
-    } else if (cmd === 'open' || cmd === 'cd') {
-      if (!arg || arg === 'home' || arg === 'gateway' || arg === '~' || arg === '/') {
-        out.push({ kind: 'accent', text: 'Returning to Operator & 5-Card Deck (/)...' });
-        appendLines(out);
-        requestClose(() => onNavigate('gateway'));
-        return;
-      } else if (TRACK_ORDER.includes(arg as FlavorMode)) {
-        const target = arg as FlavorMode;
-        out.push({ kind: 'accent', text: `Booting ${FLAVOR_META[target].code}...` });
-        appendLines(out);
-        requestClose(() => onNavigate(target));
-        return;
-      } else {
-        out.push({
-          kind: 'err',
-          text: `Unknown target "${arg}". Try: kernel, cybersec, asura, fullstack, spatial, home`,
-        });
-      }
-    } else if (cmd === 'projects') {
-      const targetTrack =
-        arg && TRACK_ORDER.includes(arg as FlavorMode)
-          ? (arg as FlavorMode)
-          : currentView !== 'gateway'
-          ? currentView
-          : null;
-
-      if (targetTrack) {
-        out.push({ kind: 'accent', text: `${FLAVOR_META[targetTrack].code}:` });
-        PROJECTS_BY_FLAVOR[targetTrack].forEach((p) => {
-          out.push({
-            kind: 'out',
-            text: `  [${p.status}] ${p.unitCode} // ${p.title}`,
-          });
-        });
-      } else {
-        TRACK_ORDER.forEach((t) => {
-          out.push({ kind: 'accent', text: `${t.toUpperCase()}:` });
-          PROJECTS_BY_FLAVOR[t].forEach((p) => {
-            out.push({ kind: 'out', text: `  ${p.unitCode} // ${p.title}` });
-          });
-        });
-      }
-    } else if (cmd === 'logs') {
-      out.push({ kind: 'accent', text: 'VERIFIED MILESTONES & MISSION LOGS:' });
-      MISSION_LOGS.forEach((l) => {
-        out.push({ kind: 'out', text: `  [${l.badge}] ${l.title} (${l.context})` });
-      });
-    } else if (cmd === 'contact') {
-      out.push({ kind: 'accent', text: 'DIRECT COMMS:' });
-      if (PROFILE.showPhonePublicly) {
-        out.push({ kind: 'out', text: `  Phone:    ${PROFILE.phone}` });
-      }
-      out.push(
-        { kind: 'out', text: `  Email:    ${PROFILE.emailLabel}` },
-        { kind: 'out', text: `  GitHub:   ${PROFILE.githubUrl}` },
-        { kind: 'out', text: `  LinkedIn: ${PROFILE.linkedinUrl}` }
-      );
-    } else {
-      out.push({
-        kind: 'err',
-        text: `Command not found: "${cmd}". Type "help" for available commands.`,
-      });
+    const lcp = longestCommonPrefix(candidates);
+    const currentPartial = isFirstWord ? token : token.slice(token.lastIndexOf('/') + 1);
+    if (lcp.length > currentPartial.length) {
+      lastTabStateRef.current = null;
+      setInput(`${replacePrefix}${lcp}${afterCaret}`);
+      return;
     }
 
-    appendLines(out);
+    // Second Tab lists all matches
+    if (lastTabStateRef.current === val) {
+      lastTabStateRef.current = null;
+      syncLines((prev) => [
+        ...prev,
+        { id: makeLineId(), kind: 'cmd', text: `${promptStr} ${val}` },
+        { id: makeLineId(), kind: 'accent', text: candidates.join('  ') },
+      ]);
+    } else {
+      lastTabStateRef.current = val;
+    }
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -310,42 +277,82 @@ export const TerminalCli: React.FC<TerminalCliProps> = ({
       e.preventDefault();
       e.stopPropagation();
       requestClose();
-    } else if (e.key === 'Enter') {
+      return;
+    }
+
+    // Prevent page shortcuts (/, `, digits, arrows, Enter) while typing in CLI
+    e.stopPropagation();
+
+    if (e.ctrlKey && !e.metaKey && !e.altKey) {
+      const k = e.key.toLowerCase();
+      if (k === 'c') {
+        const selected = window.getSelection()?.toString() ?? '';
+        if (selected.length > 0) {
+          return; // Never override Ctrl+C when text is selected
+        }
+        e.preventDefault();
+        lastTabStateRef.current = null;
+        syncLines((prev) => [
+          ...prev,
+          { id: makeLineId(), kind: 'cmd', text: `${promptStr} ${input}^C` },
+        ]);
+        setInput('');
+        setHistoryIdx(-1);
+        return;
+      }
+      if (k === 'l') {
+        e.preventDefault();
+        persistedLines = [];
+        setLines([]);
+        return;
+      }
+      if (k === 'u') {
+        e.preventDefault();
+        const pos = inputRef.current?.selectionStart ?? input.length;
+        setInput((prev) => prev.slice(pos));
+        window.requestAnimationFrame(() => {
+          inputRef.current?.setSelectionRange(0, 0);
+        });
+        return;
+      }
+    }
+
+    if (e.key !== 'Tab') {
+      lastTabStateRef.current = null;
+    }
+
+    if (e.key === 'Enter') {
       e.preventDefault();
-      executeCommand(input);
+      const cmd = input;
       setInput('');
+      executeCommand(cmd);
     } else if (e.key === 'ArrowUp') {
       e.preventDefault();
-      if (history.length > 0) {
-        const nextIdx = Math.min(historyIdx + 1, history.length - 1);
+      if (history.length === 0) return;
+      if (historyIdx === -1) {
+        draftInputRef.current = input;
+        const nextIdx = history.length - 1;
+        setHistoryIdx(nextIdx);
+        setInput(history[nextIdx]);
+      } else if (historyIdx > 0) {
+        const nextIdx = historyIdx - 1;
         setHistoryIdx(nextIdx);
         setInput(history[nextIdx]);
       }
     } else if (e.key === 'ArrowDown') {
       e.preventDefault();
-      if (historyIdx > 0) {
-        const nextIdx = historyIdx - 1;
+      if (historyIdx === -1) return;
+      if (historyIdx < history.length - 1) {
+        const nextIdx = historyIdx + 1;
         setHistoryIdx(nextIdx);
         setInput(history[nextIdx]);
       } else {
         setHistoryIdx(-1);
-        setInput('');
+        setInput(draftInputRef.current);
       }
     } else if (e.key === 'Tab') {
       e.preventDefault();
-      const parts = input.split(/\s+/);
-      if (parts.length === 1) {
-        const match = COMMANDS.find((c) => c.startsWith(parts[0].toLowerCase()));
-        if (match) setInput(`${match} `);
-      } else if (
-        parts.length === 2 &&
-        (parts[0] === 'open' || parts[0] === 'cd' || parts[0] === 'projects')
-      ) {
-        const match = [...TRACK_ORDER, 'home'].find((t) => t.startsWith(parts[1].toLowerCase()));
-        if (match) setInput(`${parts[0]} ${match}`);
-      }
-    } else if (queue.length > 0) {
-      flushQueue();
+      handleTabComplete();
     }
   };
 
@@ -354,25 +361,22 @@ export const TerminalCli: React.FC<TerminalCliProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Tactical Portfolio CLI"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-[#02050B]/80 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-[#02050B]/80 p-2 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={() => requestClose()}
     >
       <div
-        className={`hud-surface-chamfer flex h-[460px] w-full max-w-3xl flex-col overflow-hidden border border-white/[0.12] bg-[#050912]/95 shadow-[0_24px_70px_-15px_rgba(56,189,248,0.28)] ${
+        className={`hud-surface-chamfer flex h-[min(480px,78dvh)] max-h-[85dvh] w-full max-w-3xl flex-col overflow-hidden border border-white/[0.12] bg-[#050912]/95 shadow-[0_24px_70px_-15px_rgba(56,189,248,0.28)] ${
           closing ? 'cli-panel-close' : 'cli-panel-open'
         }`}
-        onClick={(e) => {
-          e.stopPropagation();
-          flushQueue();
-        }}
+        onClick={(e) => e.stopPropagation()}
       >
         {/* Terminal Title Bar */}
-        <div className="flex items-center justify-between border-b border-white/[0.08] bg-[#0B1120] px-4 py-2.5">
+        <div className="flex shrink-0 items-center justify-between border-b border-white/[0.08] bg-[#0B1120] px-4 py-2.5">
           <div className="flex items-center gap-2.5 font-mono text-xs font-semibold tracking-wider text-[#F0F9FF]">
             <Terminal className="h-4 w-4 text-[#38BDF8]" aria-hidden="true" />
             <span>BLUESILVEREMPEROR // TACTICAL CLI</span>
             <span className="hidden border border-[#10B981]/30 bg-[#10B981]/10 px-1.5 py-0.5 text-[10px] text-[#10B981] sm:inline">
-              SHELL // READY
+              BASH // READY
             </span>
           </div>
           <button
@@ -385,45 +389,53 @@ export const TerminalCli: React.FC<TerminalCliProps> = ({
           </button>
         </div>
 
-        {/* Output Viewport */}
+        {/* Single Scrolling Terminal Session (Output + Last-Line Prompt) */}
         <div
           ref={scrollRef}
-          className="flex-1 space-y-1 overflow-y-auto p-4 font-mono text-xs leading-relaxed"
-          onClick={() => inputRef.current?.focus()}
+          className="flex-1 cursor-text overflow-y-auto p-3 font-mono text-xs leading-relaxed sm:p-4"
+          onClick={() => {
+            const sel = window.getSelection()?.toString() ?? '';
+            if (!sel) inputRef.current?.focus();
+          }}
         >
-          {lines.map((line) => (
-            <div
-              key={line.id}
-              className={
-                line.kind === 'cmd'
-                  ? 'text-[#F0F9FF]'
-                  : line.kind === 'accent'
-                  ? 'text-[#38BDF8]'
-                  : line.kind === 'err'
-                  ? 'text-[#F43F5E]'
-                  : 'text-slate-300'
-              }
-            >
-              {line.text}
-            </div>
-          ))}
-        </div>
+          <div className="space-y-1">
+            {lines.map((line) => (
+              <div
+                key={line.id}
+                className={
+                  line.kind === 'cmd'
+                    ? 'whitespace-pre-wrap break-words text-[#F0F9FF]'
+                    : line.kind === 'accent'
+                    ? 'whitespace-pre-wrap break-words text-[#38BDF8]'
+                    : line.kind === 'err'
+                    ? 'whitespace-pre-wrap break-words text-[#F43F5E]'
+                    : 'whitespace-pre-wrap break-words text-slate-300'
+                }
+              >
+                {line.text}
+              </div>
+            ))}
+          </div>
 
-        {/* Input Prompt with Blinking Caret */}
-        <div className="flex items-center gap-2 border-t border-[#1E3A5F] bg-[#080E1C] px-4 py-3 font-mono text-xs">
-          <span className="shrink-0 text-[#10B981]">sridhar@deck:{currentView}$</span>
-          <span className="cli-caret h-3.5 w-1.5 shrink-0 bg-[#38BDF8]" aria-hidden="true" />
-          <input
-            ref={inputRef}
-            type="text"
-            value={input}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder="Type a command (e.g. help, whoami, open cybersec)..."
-            aria-label="CLI Command Input"
-            data-cli-input
-            className="w-full bg-transparent text-[#F0F9FF] placeholder-slate-500 focus:outline-none"
-          />
+          {/* Active Prompt on Last Line */}
+          <div className="mt-1 flex items-center gap-2">
+            <span className="shrink-0 text-[#10B981]">{promptStr}</span>
+            <input
+              ref={inputRef}
+              type="text"
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              autoCapitalize="none"
+              autoCorrect="off"
+              autoComplete="off"
+              spellCheck={false}
+              enterKeyHint="send"
+              aria-label="CLI Command Input"
+              data-cli-input
+              className="min-w-0 flex-1 bg-transparent text-[16px] text-[#F0F9FF] placeholder-slate-500 focus:outline-none sm:text-xs"
+            />
+          </div>
         </div>
       </div>
     </div>

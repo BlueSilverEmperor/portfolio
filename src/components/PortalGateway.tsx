@@ -188,6 +188,15 @@ export const PortalGateway: React.FC<PortalGatewayProps> = ({
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (
+        target?.tagName === 'INPUT' ||
+        target?.tagName === 'TEXTAREA' ||
+        target?.isContentEditable ||
+        document.querySelector('[role="dialog"]')
+      ) {
+        return;
+      }
       if (e.key === '1') onSelectProtocol('kernel');
       else if (e.key === '2') onSelectProtocol('cybersec');
       else if (e.key === '3') onSelectProtocol('asura');

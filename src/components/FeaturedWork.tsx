@@ -74,6 +74,7 @@ export const FeaturedWork: React.FC<FeaturedWorkProps> = ({ onOpenTrack }) => {
                       src={item.media.src}
                       alt={item.media.alt || `${item.title} screenshot`}
                       loading="lazy"
+                      decoding="async"
                       className="h-full w-full object-cover object-top"
                     />
                   </div>

@@ -3,15 +3,13 @@ import { FileText, Scan, Terminal } from 'lucide-react';
 import { AffiliationsAndLogs } from './components/AffiliationsAndLogs';
 import { AegisHexShieldRipple } from './components/AegisHexShieldRipple';
 import { AsuraSystemView } from './components/AsuraSystemView';
-import { CardContextMenu, CardContextMenuState } from './components/CardContextMenu';
+import type { CardContextMenuState } from './components/CardContextMenu';
 import { FeaturedWork } from './components/FeaturedWork';
 import { FooterComms } from './components/FooterComms';
 import { HeroBento } from './components/HeroBento';
 import { LongPressRing } from './components/LongPressRing';
-import { MissionControlOverlay } from './components/MissionControlOverlay';
 import { ProjectCard } from './components/ProjectCard';
 import { SplashCover } from './components/SplashCover';
-import { TerminalCli } from './components/TerminalCli';
 import { TopHudBar } from './components/TopHudBar';
 import { TrackSplashHero } from './components/TrackSplashHero';
 import { FLAVOR_META, FlavorMode, PROFILE, PROJECTS_BY_FLAVOR, TRACK_ORDER } from './data/portfolioData';
@@ -27,6 +25,21 @@ import {
 const LogoWatermark3D = lazy(() => import('./components/LogoWatermark3D'));
 const PortalGateway = lazy(() => import('./components/PortalGateway'));
 const HudViewportFrame = lazy(() => import('./components/HudViewportFrame'));
+const TerminalCli = lazy(() =>
+  import('./components/TerminalCli').then((m) => ({ default: m.TerminalCli }))
+);
+const CardContextMenu = lazy(() =>
+  import('./components/CardContextMenu').then((m) => ({ default: m.CardContextMenu }))
+);
+const MissionControlOverlay = lazy(() =>
+  import('./components/MissionControlOverlay').then((m) => ({
+    default: m.MissionControlOverlay,
+  }))
+);
+
+const preloadCliChunk = () => {
+  void import('./components/TerminalCli');
+};
 
 const TRACK_ACCENTS: Record<FlavorMode, string> = {
   kernel: '#818CF8',
@@ -585,6 +598,8 @@ export function App() {
                     <button
                       type="button"
                       data-cli-trigger
+                      onMouseEnter={preloadCliChunk}
+                      onFocus={preloadCliChunk}
                       onClick={() => setCliOpen(true)}
                       onMouseMove={(e) => {
                         if (
@@ -748,39 +763,51 @@ export function App() {
             <FooterComms mode="cybersec" />
           </div>
 
-          <MissionControlOverlay
-            isOpen={overviewOpen}
-            onClose={() => setOverviewOpen(false)}
-            onJumpSection={(sectionId) => {
-              const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-              window.setTimeout(() => {
-                document.getElementById(sectionId)?.scrollIntoView({
-                  behavior: reduced ? 'auto' : 'smooth',
-                });
-              }, 60);
-            }}
-            onSelectTrack={handleSelectTrack}
-            onOpenCli={() => setCliOpen(true)}
-          />
+          {overviewOpen && (
+            <Suspense fallback={null}>
+              <MissionControlOverlay
+                isOpen={overviewOpen}
+                onClose={() => setOverviewOpen(false)}
+                onJumpSection={(sectionId) => {
+                  const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+                  window.setTimeout(() => {
+                    document.getElementById(sectionId)?.scrollIntoView({
+                      behavior: reduced ? 'auto' : 'smooth',
+                    });
+                  }, 60);
+                }}
+                onSelectTrack={handleSelectTrack}
+                onOpenCli={() => setCliOpen(true)}
+              />
+            </Suspense>
+          )}
 
-          <CardContextMenu
-            menu={contextMenu}
-            onClose={() => setContextMenu(null)}
-            onOpenTrack={handleSelectTrack}
-            onViewInCli={(track) => {
-              setCliPendingCmd(`projects ${track}`);
-              setCliOpen(true);
-            }}
-          />
+          {contextMenu && (
+            <Suspense fallback={null}>
+              <CardContextMenu
+                menu={contextMenu}
+                onClose={() => setContextMenu(null)}
+                onOpenTrack={handleSelectTrack}
+                onViewInCli={(track) => {
+                  setCliPendingCmd(`projects ${track}`);
+                  setCliOpen(true);
+                }}
+              />
+            </Suspense>
+          )}
 
-          <TerminalCli
-            isOpen={cliOpen}
-            onClose={() => setCliOpen(false)}
-            currentView={view}
-            onNavigate={handleNavigateFromCli}
-            pendingCommand={cliPendingCmd}
-            onConsumePendingCommand={() => setCliPendingCmd(null)}
-          />
+          {cliOpen && (
+            <Suspense fallback={null}>
+              <TerminalCli
+                isOpen={cliOpen}
+                onClose={() => setCliOpen(false)}
+                currentView={view}
+                onNavigate={handleNavigateFromCli}
+                pendingCommand={cliPendingCmd}
+                onConsumePendingCommand={() => setCliPendingCmd(null)}
+              />
+            </Suspense>
+          )}
         </div>
       </>
     );
@@ -899,24 +926,32 @@ export function App() {
 
         <FooterComms mode={mode} />
 
-        <CardContextMenu
-          menu={contextMenu}
-          onClose={() => setContextMenu(null)}
-          onOpenTrack={handleSelectTrack}
-          onViewInCli={(track) => {
-            setCliPendingCmd(`projects ${track}`);
-            setCliOpen(true);
-          }}
-        />
+        {contextMenu && (
+          <Suspense fallback={null}>
+            <CardContextMenu
+              menu={contextMenu}
+              onClose={() => setContextMenu(null)}
+              onOpenTrack={handleSelectTrack}
+              onViewInCli={(track) => {
+                setCliPendingCmd(`projects ${track}`);
+                setCliOpen(true);
+              }}
+            />
+          </Suspense>
+        )}
 
-        <TerminalCli
-          isOpen={cliOpen}
-          onClose={() => setCliOpen(false)}
-          currentView={view}
-          onNavigate={handleNavigateFromCli}
-          pendingCommand={cliPendingCmd}
-          onConsumePendingCommand={() => setCliPendingCmd(null)}
-        />
+        {cliOpen && (
+          <Suspense fallback={null}>
+            <TerminalCli
+              isOpen={cliOpen}
+              onClose={() => setCliOpen(false)}
+              currentView={view}
+              onNavigate={handleNavigateFromCli}
+              pendingCommand={cliPendingCmd}
+              onConsumePendingCommand={() => setCliPendingCmd(null)}
+            />
+          </Suspense>
+        )}
       </div>
     </>
   );

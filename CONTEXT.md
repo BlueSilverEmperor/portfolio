@@ -18,7 +18,7 @@ A production-ready **Operator-First 5-Card Hard-Surface Command Deck Portfolio**
   - **Asura Track (`#asura`):** Renders `AsuraSystemView` (`ASURA-01..04` inline-SVG 4-node topology with `statusConfirmed`-gated status badges, `transform`-only data-flow packets, hover/focus/arrow-key/`Escape` inspection panel, 2x2 subsystem cards, and the `ASURA-03` Citadel relationship block).
   - Right-click / `Shift+F10` opens `CardContextMenu` as an optional shortcut with computed stats and actions.
 - **Global Tactical CLI (`TerminalCli`):**
-  - Accessible anywhere via **`[ >_ CLI ]`** in the header (with a one-time in-memory dismissible `>_ Press / for CLI` tooltip) or **`` ` ``** / **`Ctrl+K`** / **`/`** (`Escape` to close). Features `220ms` open / `130ms` interruptible close transitions, `18ms`/line skippable typewriter output, and a `1s` blinking caret; supports `help`, `whoami`, `ls`/`tracks`, `open <track|home>` (runs unified View Transition after CLI closes), `projects [track]`, `logs`, `contact`, `clear`, `exit`, `Tab` autocomplete, and `ArrowUp`/`ArrowDown` history.
+  - Accessible anywhere via **`[ >_ CLI ]`** in the header (with a one-time in-memory dismissible `>_ Press / for CLI` tooltip) or **`` ` ``** / **`Ctrl+K`** / **`/`** (`Escape` to close). Features `220ms` open / `130ms` interruptible close transitions, a single scrolling bash-like session (`visitor@sridhar:~$` following `cd`) with instant output and inline last-line input, a read-only virtual filesystem (`~/about.txt`, `~/contact.txt`, `~/achievements.log`, `~/projects/<track>/<project>.md` for all 24 units), quoted args, single-level pipes (`ls | grep x`), `pwd`/`ls [-a][-l]`/`cd`/`cat`/`tree`/`grep [-i]`/`echo`/`history`/`clear`/`whoami`/`date`/`help`/`man`/`open <track|project>`/`exit` (+ `tracks`/`projects`/`logs`/`contact` aliases), double-`Tab` completion, `Up`/`Down` history persisted until reload, `Ctrl+C`/`Ctrl+L`/`Ctrl+U`, shortcut isolation while typing, and mobile `dvh` sizing.
 
 ---
 
@@ -48,6 +48,8 @@ A production-ready **Operator-First 5-Card Hard-Surface Command Deck Portfolio**
 | `public/assets/featured/*.png` | Real screenshots captured from the 4 live Featured Work Vercel deployments |
 | `src/main.tsx` | React root mount |
 | `src/App.tsx` | View state (`'gateway' \| 'kernel' \| 'cybersec' \| 'asura' \| 'fullstack' \| 'spatial'`), `runViewTransition` navigation + `popstate`/Back + scroll/focus restore, sticky Stage 01 nav + section progress rail, unknown-hash fallback, `CardContextMenu`, `visibilitychange`, CLI modal, keyboard shortcuts |
+| `src/utils/cliFs.ts` | Read-only virtual filesystem built from `portfolioData.ts` (`~`, `~/about.txt`, `~/contact.txt`, `~/achievements.log`, `~/projects/<track>/<project>.md`), path resolution, Tab completion, and `open` target resolution |
+| `src/utils/cliParser.ts` | Pure command-line tokenizer (quotes, escapes, single-level pipe `\|`) and bash-like command executor (`pwd`, `ls`, `cd`, `cat`, `tree`, `grep`, `echo`, `history`, `man`, `open`, aliases) |
 | `src/utils/viewTransition.ts` | `runViewTransition()` helper wrapping `flushSync` inside `document.startViewTransition` with `AbortError` suppression and reduced-motion/unsupported fallback |
 | `src/utils/preloadTracks.ts` | Hover/focus preloading for lazy Stage 02 / `PortalGateway` JS chunks and `.glb` emblem prefetching |
 | `src/hooks/useHudPointer.ts` | Shared passive pointer telemetry bus (`rx/ry`, `hx/hy`, `speed`, 6-slot `ripples`, `MutationObserver` `[data-flavor]` palette cache, live media/visibility gating, auto-sleep `rAF`) |
@@ -76,7 +78,7 @@ A production-ready **Operator-First 5-Card Hard-Surface Command Deck Portfolio**
 | `src/components/CardContextMenu.tsx` | Portal HUD context menu (`140ms` open / `90ms` interruptible close) showing computed track/project stats and quick actions (`[ Open track ]`, `[ Copy link ]`, `[ View in CLI ]`, `[ Open repo ]`) |
 | `src/components/AsuraSystemView.tsx` | Stage 02 `#asura` inline-SVG 4-node topology (`ASURA-01..04`), data-flow packets, keyboard/hover inspection panel, 2x2 subsystem cards, and Citadel Suite relationship block |
 | `src/components/LongPressRing.tsx` | Portal HUD progress ring (`500ms` card / `450ms` background, `transform`/`opacity`-only, cancellable) |
-| `src/components/TerminalCli.tsx` | Interactive Tactical CLI overlay with `220ms`/`130ms` interruptible open/close animations, `18ms`/line skippable typewriter output, `.cli-caret`, `Tab` autocomplete, and command history |
+| `src/components/TerminalCli.tsx` | Interactive Linux-style bash CLI overlay (`220ms`/`130ms` interruptible open/close, single scrolling session with inline last-line prompt, instant output, `Tab` completion, `Ctrl+C`/`L`/`U`, persisted session history, mobile `dvh` layout) |
 | `src/components/FooterComms.tsx` | Footer comms terminal with direct contact & profile links |
 
 ---
@@ -90,13 +92,13 @@ A production-ready **Operator-First 5-Card Hard-Surface Command Deck Portfolio**
   - `fullstack`: Electric Cyan (`#06B6D4`) + Sky Blue (`#0EA5E9`)
   - `spatial`: Luminous Teal (`#2DD4BF`) + Ice Cyan (`#38BDF8`)
 - **Animation System & Budget (`prefers-reduced-motion` respected):**
-  - **Shared Tokens (`src/index.css`):** `--ease-out-expo`, `--ease-in-out-quart`, `--ease-spring`, `--dur-card: 200ms`, `--dur-hover: 230ms`, `--dur-switch: 250ms`, `--dur-boot: 280ms`.
+  - **Shared Tokens (`src/index.css`):** `--ease-out-expo`, `--ease-spring`, `--dur-card: 200ms`, `--dur-hover: 230ms`, `--dur-switch: 250ms`, `--dur-boot: 280ms`.
   - **Splash Cover (`#splash`):** Staggered intro (`80ms`/`150ms`/`230ms` text, `360ms` reticle, `440ms` emblem spin-in) + damped `rAF` Scroll Craft paused off-screen via `IntersectionObserver` + conditional `will-change-transform` only while `0 < progress < 1` + `150ms`-eased `scaleX()` progress hairline.
   - **Scroll Reveals (`useInView`):** `280ms` `--ease-out-expo` fade + `12px` rise (`.reveal` / `.is-visible`), `60ms` stagger on Operator Dossier & Mission Logs.
   - **Gateway Deck:** `45ms` staggered fan-out (`--ease-spring`) + `680ms` SVG `stroke-dashoffset` orbital draw; `230ms` hover straighten (`rotate(0deg) translateY(-20px) scale(1.055)`) + `38px` accent glow + sibling dim (`0.55`) + `340ms` light-sweep sheen + lerped `±4deg` pointer tilt (`pointer: fine` only).
   - **Stage 02 View Transitions & Workspace:** `document.startViewTransition` + `flushSync`: Deck ↔ Track shared `active-track-emblem` morph (`280ms` `--ease-out-expo`), Track → Track directional `250ms` `vt-track-next`/`vt-track-prev` slide with pinned `top-hud-bar` + sliding `.tab-underline`; `200ms` workspace card hover (`scale(1.015)`), `70ms` `ProjectCard` stagger, `2.4s` `.status-pulse` (`ACTIVE`/`FINALIST`), `160ms` `.tag-chip` lift, `200ms` link icon nudge.
-  - **CLI & Overlay Transitions (interruptible, faster exits):** CLI `220ms` open / `130ms` close (`18ms`/line skippable typewriter, `1s` `.cli-caret`), Context Menu `140ms` open / `90ms` close, Mission Control `380ms` open / `190ms` close; `220ms` `.copy-pop`, `180ms` `.magnetic-btn`; `28s linear infinite` `.hud-backdrop::before` drift paused when `data-tab-hidden="true"`.
-  - **Reduced Motion:** `useInView` resolves immediately, `runViewTransition` switches synchronously (`::view-transition-*` animations off), keyframe loops (`splash-emblem-in`, `hud-backdrop::before`, `status-pulse`, `cli-caret`) disable to `animation-name: none`, pointer tilt is off, and CLI responses render instantaneously.
+  - **CLI & Overlay Transitions (interruptible, faster exits):** CLI `220ms` open / `130ms` close (instant output, no typewriter), Context Menu `140ms` open / `90ms` close, Mission Control `380ms` open / `190ms` close; `220ms` `.copy-pop`, `180ms` `.magnetic-btn`; `28s linear infinite` `.hud-backdrop::before` drift paused when `data-tab-hidden="true"`.
+  - **Reduced Motion:** `useInView` resolves immediately, `runViewTransition` switches synchronously (`::view-transition-*` animations off), keyframe loops (`splash-emblem-in`, `hud-backdrop::before`, `status-pulse`) disable to `animation-name: none`, and pointer tilt is off.
 
 ---
 
